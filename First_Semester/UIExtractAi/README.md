@@ -1,67 +1,61 @@
-# ⚡ UIExtract AI - Design System & Prompt Engine (Chrome Extension)
+![UIExtract Banner](../../assets/banners/uiextract-banner.jpg)
 
-A next-generation Chrome Extension that extracts the live design system of any webpage (Colors, Typography scales, Spacing tokens, Border radii, Box shadows, CSS variables, and Components) and exports tailored AI prompts & production code (Tailwind v3/v4, Shadcn/UI, Design Tokens JSON).
+# UIExtract
 
----
-
-## 🌟 Key Features
-
-1. **1-Click Live Extraction (Auto-Scan)**: Instantly scans live computed DOM without sending data to external servers ($0 infra).
-2. **Deep CSS Variable Scanner**: Discovers declared `:root` and `@theme` CSS custom properties with CORS-safe guards.
-3. **Modern Color Engine**: Full support for `oklch`, `lab`, `display-p3`, and `rgb/hex` color models.
-4. **WCAG 2.1 Contrast Checker**: Automatic real-world text-on-background contrast rating (AA/AAA badges).
-5. **Interactive Element Inspector (Pick Mode)**: Hover & click any button, card, or hero element on the live page to isolate its styles and generate a scoped prompt.
-6. **Multi-Format Code Exporters**:
-   - 🤖 **AI Prompt Brief** (Claude 3.7 Sonnet, Cursor Composer, Lovable, ChatGPT, v0)
-   - ⚡ **Tailwind CSS** (v3 `tailwind.config.js` & v4 `@theme` CSS)
-   - 🎨 **Shadcn/UI Theme** (CSS variables matching Radix/Shadcn naming)
-   - 📦 **W3C Design Tokens JSON**
-7. **Free Built-in Design Merge**: Save snaps to local storage, search past snaps, and synthesize components from multiple websites into a single prompt.
-8. **Side Panel & Shortcut Support**: Use as a popup or dock into Chrome Side Panel (`Alt+Shift+E`).
+A Chrome extension that inspects the live design system of any webpage—colors, font scales, spacing, radii, shadows, and CSS variables—and exports clean tokens or code snippets right from your browser.
 
 ---
 
-## 🚀 Quick Start & Installation
+## Why I built this
 
-1. Open Google Chrome and navigate to:
-   ```
-   chrome://extensions/
-   ```
-2. Toggle **Developer mode** to **ON** (top right corner).
-3. Click **Load unpacked** (top left).
-4. Select the directory:
-   ```
-   C:\UIExtractAi
-   ```
-5. Pin the **UIExtract AI** extension to your toolbar and visit any site (e.g. `https://linear.app`, `https://stripe.com`).
+When you land on a site with really clean spacing or typography and want to study how it's put together, clicking through dozens of nodes in browser DevTools takes forever. I wanted a quick way to snap a page's active styles, check its contrast and palette, and pull out clean reusable variables without writing everything down by hand.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## Screenshot
 
-- **Manifest Version**: Manifest V3 (`minimum_chrome_version: "116"`)
-- **Execution Mode**: 100% Client-Side In-Browser (0 latency, 0 server cost)
-- **State Management**: `chrome.storage.session` for active tab scans, `chrome.storage.local` for Snap Library
-- **Permissions**: `activeTab`, `scripting`, `storage`, `unlimitedStorage`, `clipboardWrite`, `sidePanel` (zero sensitive downloads permission)
+<p align="center">
+  <img src="../../assets/screenshots/uiextract-popup.png" alt="UIExtract Extension Popup" width="380" />
+</p>
 
 ---
 
-## 📂 Project Directory Structure
+## What it does
 
-```
-C:\UIExtractAi/
-├── manifest.json          # Manifest V3 configuration & commands
+1. **1-Click Live Scan:** Reads computed styles directly from the active tab—no external servers, no uploads.
+2. **CSS Variable Discovery:** Finds declared `:root` and `@theme` custom properties safely.
+3. **Modern Color & Contrast Support:** Handles `oklch`, `lab`, `display-p3`, and `rgb/hex` values with WCAG 2.1 contrast checks.
+4. **Element Picker (`Inspect`):** Hover and click any button, card, or section on the page to isolate just that component's styling.
+5. **Flexible Exports:** Copy ready-to-use **Tailwind CSS** (`v3` config or `v4` `@theme`), **Shadcn/UI** CSS variables, **W3C Design Tokens JSON**, `system.md`, or structured prompts.
+6. **Local Snap Library & Merge:** Save snaps locally and combine tokens across multiple pages.
+7. **Side Panel Support:** Use it as a toolbar popup or dock it into Chrome's Side Panel (`Alt+Shift+E`).
+
+---
+
+## Installation (Chrome)
+
+1. Open Chrome and go to `chrome://extensions/`.
+2. Turn on **Developer mode** in the top-right corner.
+3. Click **Load unpacked**.
+4. Select this `UIExtractAi` folder.
+5. Pin **UIExtract** to your toolbar and open it on any website.
+
+---
+
+## Project Structure
+
+```text
+UIExtractAi/
+├── manifest.json          # Manifest V3 configuration & shortcuts
 ├── background.js          # Service worker (session storage & routing)
 ├── content.js             # In-page DOM scanner & element picker
-├── content.css            # Highlight boundary box & toolbar
+├── content.css            # Highlight overlay & inspector toolbar
 ├── lib/
-│   ├── messages.js        # Single source of truth message types
-│   ├── color.js           # oklch/lab/p3 parser & WCAG contrast math
-│   ├── exporters.js       # AI Prompt, Tailwind, Shadcn, Tokens JSON
-│   └── merge.js           # Design Merge & token synthesis
-├── popup.html / popup.js  # 4-tab modern UI (Tokens, Components, Export, Library)
+│   ├── messages.js        # Shared message types & storage keys
+│   ├── color.js           # Color parser & WCAG contrast math
+│   ├── exporters.js       # Tailwind, Shadcn, Tokens JSON, and prompt exporters
+│   └── merge.js           # Local snap merge & synthesis
+├── popup.html / popup.js  # Extension popup UI
 ├── sidepanel.html         # Docked side panel view
-├── styles.css             # Light & Dark theme responsive styling
-├── generate-icons.js      # PNG icon generator
-└── icons/                 # 16, 32, 48, 128 PNG icons
+└── styles.css             # Extension styling
 ```

@@ -1,46 +1,49 @@
-# Astro Starter Kit: Basics
+![ThumbnailTester Banner](../../assets/banners/thumbnail-tester-banner.jpg)
+
+# ThumbnailTester
+
+A local, client-side YouTube feed simulator for testing thumbnails and video titles before you publish.
+
+---
+
+## Why I built this
+
+Thumbnails almost always look fine when they're filling your entire design canvas. The moment they land on YouTube next to twenty other videos—shrunk down on a phone screen, cropped near a timestamp badge, or sitting next to bright high-contrast competitors—weaknesses jump out immediately.
+
+I built ThumbnailTester so anyone can drag in a few thumbnail drafts, type in their real title, and see how it actually looks inside a familiar YouTube feed without uploading anything to a server.
+
+---
+
+## What it does
+
+- **Zero-upload privacy:** Images stay in your browser memory and never leave your device.
+- **A / B / C / D Variations:** Upload up to four thumbnail candidates and switch between them with one click.
+- **Multiple Feed Views:** Check how your video reads across **Desktop**, **Mobile**, **Sidebar**, and **Arena** layouts.
+- **Title & Metadata Editor:** Edit the video title (with character count), channel name, view count, duration, and feed slot.
+- **Visual Diagnostics:** Test readability with a **Squint Blur** slider, **B&W** mode, and **Safe Box** overlays (to make sure the timestamp doesn't cover important artwork).
+
+---
+
+## Screenshots
+
+| Landing Page | Live Feed Studio |
+| :---: | :---: |
+| ![ThumbnailTester Home](../../assets/screenshots/thumbnail-tester-home.png) | ![ThumbnailTester Studio](../../assets/screenshots/thumbnail-tester-studio.png) |
+
+---
+
+## Running locally
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Then open the local URL printed in your terminal (usually `http://localhost:4321`).
 
-## 🚀 Project Structure
+### Build for production
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npm run preview
 ```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
