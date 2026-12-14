@@ -1,0 +1,1196 @@
+---
+// src/components/studio/StudioWorkspace.astro
+import { SAMPLE_USER_THUMBNAILS, NICHE_PRESETS } from '../../data/mockFeedData';
+---
+
+<div class="h-screen w-screen overflow-hidden flex flex-col bg-[#fafafa] dark:bg-[#0a0a0a] text-[#171717] dark:text-[#ededed] font-['Geist'] transition-colors">
+  
+  <!-- TOP STUDIO APP BAR (RESPONSIVE: 2-TIER ON MOBILE, 1-TIER ON DESKTOP) -->
+  <header class="border-b border-[#ebebeb] dark:border-[#272727] bg-white dark:bg-[#121212] px-3 sm:px-4 py-2 sm:py-0 sm:h-14 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 shrink-0 z-30 transition-colors">
+    
+    <!-- Top Row: Brand & Mobile Quick Actions -->
+    <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+      <!-- Left: Brand + Back Home -->
+      <div class="flex items-center gap-2.5">
+        <a href="/" class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors" title="Back to Home">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </a>
+        <div class="flex items-center gap-1.5">
+          <img src="/logo.jpg" alt="Logo" class="w-6 h-6 rounded-lg object-cover border border-black/10 dark:border-white/20" />
+          <span class="font-bold text-xs sm:text-sm tracking-tight text-black dark:text-white">ThumbnailTester<span class="text-neutral-500 dark:text-neutral-400">AI</span></span>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Actions (Visible ONLY on mobile screens <sm) -->
+      <div class="flex items-center gap-1.5 sm:hidden">
+        <!-- Mobile Controls Toggle Button -->
+        <button id="mobile-drawer-toggle-btn" type="button" class="px-2.5 py-1 rounded-xl bg-black text-white dark:bg-white dark:text-black text-xs font-semibold shadow-sm transition-all flex items-center gap-1 hover:scale-105 active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span>Edit</span>
+        </button>
+
+        <!-- Theme Toggle on Mobile -->
+        <button type="button" id="mobile-theme-toggle-btn" class="p-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs">
+          🌓
+        </button>
+
+        <!-- Shuffle Button on Mobile -->
+        <button id="mobile-shuffle-btn" type="button" title="Shuffle Feed" class="p-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center: View Mode Tabs (Horizontally scrollable with zero clipping on mobile) -->
+    <div class="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 text-xs overflow-x-auto scrollbar-none w-full sm:w-auto justify-between sm:justify-start">
+      <button type="button" data-view="desktop" class="studio-view-tab active px-2.5 sm:px-3 py-1 rounded-lg font-medium text-white bg-black dark:bg-white dark:text-black shadow-sm transition-all whitespace-nowrap text-[11px] sm:text-xs">
+        🖥️ Desktop
+      </button>
+      <button type="button" data-view="mobile" class="studio-view-tab px-2.5 sm:px-3 py-1 rounded-lg font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all whitespace-nowrap text-[11px] sm:text-xs">
+        📱 Mobile
+      </button>
+      <button type="button" data-view="sidebar" class="studio-view-tab px-2.5 sm:px-3 py-1 rounded-lg font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all whitespace-nowrap text-[11px] sm:text-xs">
+        📑 Sidebar
+      </button>
+      <button type="button" data-view="comparison" class="studio-view-tab px-2.5 sm:px-3 py-1 rounded-lg font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all whitespace-nowrap text-[11px] sm:text-xs">
+        🥊 Arena
+      </button>
+    </div>
+
+    <!-- Desktop Controls (Hidden on mobile <sm, visible on sm+) -->
+    <div class="hidden sm:flex items-center gap-2">
+      <!-- YouTube Theme Toggle -->
+      <div class="flex items-center bg-neutral-100 dark:bg-neutral-900 rounded-xl p-0.5 border border-neutral-200 dark:border-neutral-800 text-xs">
+        <button type="button" id="studio-yt-theme-dark" class="px-2 py-1 rounded-lg bg-black text-white shadow-sm transition-all font-medium">
+          🌙
+        </button>
+        <button type="button" id="studio-yt-theme-light" class="px-2 py-1 rounded-lg text-neutral-600 dark:text-neutral-400 transition-all font-medium">
+          ☀️
+        </button>
+      </div>
+
+      <!-- Niche Selector -->
+      <div class="relative hidden md:block">
+        <select id="studio-niche-select" class="text-xs font-medium text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl px-2.5 py-1 outline-none cursor-pointer pr-6">
+          <option value="tech" selected>⚡ Tech & AI</option>
+          <option value="gaming">🎮 Gaming</option>
+          <option value="finance">📈 Finance</option>
+          <option value="mystery">🕵️ Mystery</option>
+          <option value="podcasts">🎙️ Podcasts</option>
+          <option value="trending">🔥 Trending</option>
+        </select>
+        <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400 text-[8px]">▼</div>
+      </div>
+
+      <!-- Shuffle Feed Button -->
+      <button id="studio-shuffle-btn" type="button" title="Shuffle competitor positions & randomize your thumbnail placement" class="px-2.5 py-1 rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-black dark:text-white transition-colors flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-neutral-800 dark:text-neutral-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden md:inline">Shuffle</span>
+      </button>
+
+      <!-- Full Screen Trigger -->
+      <button id="studio-fullscreen-btn" type="button" title="Full Screen View" class="px-2.5 py-1 rounded-xl bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-black dark:text-white transition-colors flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-neutral-800 dark:text-neutral-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden lg:inline">Fullscreen</span>
+      </button>
+
+      <!-- Export PNG Button -->
+      <button id="studio-export-btn" type="button" class="px-3.5 py-1 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold shadow-sm transition-all flex items-center gap-1">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- STUDIO MAIN BODY: RESPONSIVE SIDEBAR DRAWER + FULL-WIDTH YOUTUBE CANVAS -->
+  <div class="flex-1 flex overflow-hidden relative">
+    
+    <!-- Mobile Drawer Backdrop Overlay (Visible on mobile when drawer is open) -->
+    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-black/60 z-40 lg:hidden hidden transition-opacity"></div>
+
+    <!-- LEFT CONTROL PANEL (Static on lg+, Slide-in Drawer on <lg) -->
+    <aside id="studio-sidebar-panel" class="fixed inset-y-0 left-0 z-50 w-[310px] sm:w-88 bg-white dark:bg-[#0d0d0d] border-r border-neutral-200 dark:border-neutral-800 overflow-y-auto p-4 space-y-4 shrink-0 transition-transform duration-300 -translate-x-full lg:static lg:translate-x-0 lg:z-auto">
+      
+      <!-- Mobile Drawer Close Header (Visible on <lg) -->
+      <div class="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-800 lg:hidden">
+        <span class="text-xs font-bold text-black dark:text-white uppercase tracking-wider">
+          ⚙️ Workspace Controls
+        </span>
+        <button id="close-mobile-drawer-btn" type="button" class="p-1 rounded-lg text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 1. Thumbnail Variations (A, B, C, D) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-black dark:text-white uppercase tracking-wider">
+            Thumbnail Variations
+          </label>
+          <span class="text-[10px] text-neutral-600 dark:text-neutral-400 font-mono font-semibold">16:9 HD</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <!-- Variation A -->
+          <div id="slot-card-A" data-slot="A" class="studio-slot-card active group relative bg-neutral-50 dark:bg-neutral-900 border-2 border-black dark:border-white rounded-xl p-1.5 cursor-pointer transition-all hover:scale-[1.02]">
+            <div class="aspect-video w-full rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-800 relative mb-1">
+              <img id="slot-preview-A" src={SAMPLE_USER_THUMBNAILS[0].url} alt="Slot A" class="w-full h-full object-cover" />
+              <div class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold font-['Geist_Mono'] bg-black dark:bg-white text-white dark:text-black shadow">
+                A
+              </div>
+              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-medium gap-0.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                <span>Change Image</span>
+              </div>
+            </div>
+            <div class="text-[10px] font-medium text-center truncate text-black dark:text-white">Variation A (Active)</div>
+          </div>
+
+          <!-- Variation B -->
+          <div id="slot-card-B" data-slot="B" class="studio-slot-card group relative bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-1.5 cursor-pointer transition-all hover:scale-[1.02]">
+            <div class="aspect-video w-full rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-800 relative mb-1">
+              <img id="slot-preview-B" src={SAMPLE_USER_THUMBNAILS[1].url} alt="Slot B" class="w-full h-full object-cover" />
+              <div class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold font-['Geist_Mono'] bg-neutral-600 text-white shadow">
+                B
+              </div>
+              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-medium gap-0.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                <span>Change Image</span>
+              </div>
+            </div>
+            <div class="text-[10px] font-medium text-center text-neutral-600 dark:text-neutral-400 truncate">Variation B</div>
+          </div>
+
+          <!-- Variation C -->
+          <div id="slot-card-C" data-slot="C" class="studio-slot-card group relative bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-1.5 cursor-pointer transition-all hover:scale-[1.02]">
+            <div class="aspect-video w-full rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-800 relative mb-1">
+              <img id="slot-preview-C" src={SAMPLE_USER_THUMBNAILS[2].url} alt="Slot C" class="w-full h-full object-cover" />
+              <div class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold font-['Geist_Mono'] bg-neutral-600 text-white shadow">
+                C
+              </div>
+              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-medium gap-0.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                <span>Change Image</span>
+              </div>
+            </div>
+            <div class="text-[10px] font-medium text-center text-neutral-600 dark:text-neutral-400 truncate">Variation C</div>
+          </div>
+
+          <!-- Variation D -->
+          <div id="slot-card-D" data-slot="D" class="studio-slot-card group relative bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-1.5 cursor-pointer transition-all hover:scale-[1.02]">
+            <div class="aspect-video w-full rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-800 relative mb-1">
+              <img id="slot-preview-D" src={SAMPLE_USER_THUMBNAILS[3].url} alt="Slot D" class="w-full h-full object-cover" />
+              <div class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold font-['Geist_Mono'] bg-neutral-600 text-white shadow">
+                D
+              </div>
+              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-medium gap-0.5">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                <span>Change Image</span>
+              </div>
+            </div>
+            <div class="text-[10px] font-medium text-center text-neutral-600 dark:text-neutral-400 truncate">Variation D</div>
+          </div>
+        </div>
+
+        <!-- Replace Image Trigger -->
+        <input type="file" id="studio-upload-input" accept="image/*" class="hidden" />
+        <button id="studio-trigger-file-btn" type="button" class="w-full py-2 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-800 hover:border-black dark:hover:border-white text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all bg-neutral-50 dark:bg-neutral-900">
+          + Click on any thumbnail card above to upload from device
+        </button>
+      </div>
+
+      <!-- 2. Video Title & Metadata -->
+      <div class="space-y-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="studio-title-input" class="text-xs font-bold text-black dark:text-white">
+              Video Title
+            </label>
+            <span id="studio-char-count" class="text-[10px] font-mono text-neutral-500">48 / 100</span>
+          </div>
+          <textarea 
+            id="studio-title-input" 
+            rows="2" 
+            class="w-full text-xs font-medium text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-2 outline-none focus:border-black dark:focus:border-white resize-none"
+            placeholder="Type your title here..."
+          >I Built an AI in 24 Hours That Replaced My Job</textarea>
+
+          <div id="studio-trunc-alert" class="hidden mt-1 p-1.5 rounded-lg bg-[#ffefcf] dark:bg-[#332200] text-[10px] text-[#ab570a] dark:text-[#f5a623] flex items-center gap-1">
+            <span>⚠️</span> <span>>50 chars: truncated with '...' on mobile</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="studio-views-input" class="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">Views</label>
+            <input type="text" id="studio-views-input" value="245K views" class="w-full text-xs text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-1.5 outline-none focus:border-black dark:focus:border-white" />
+          </div>
+          <div>
+            <label for="studio-date-input" class="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">Upload Date</label>
+            <input type="text" id="studio-date-input" value="3 hours ago" class="w-full text-xs text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-1.5 outline-none focus:border-black dark:focus:border-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="studio-dur-input" class="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">Duration</label>
+            <input type="text" id="studio-dur-input" value="14:28" class="w-full text-xs text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-1.5 outline-none font-mono focus:border-black dark:focus:border-white" />
+          </div>
+          <div>
+            <label for="studio-slot-select" class="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">Feed Position</label>
+            <select id="studio-slot-select" class="w-full text-xs text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-1.5 outline-none cursor-pointer">
+              <option value="random">🎲 Random</option>
+              <option value="0">Slot 1 (Top Left)</option>
+              <option value="1" selected>Slot 2 (Top Mid)</option>
+              <option value="2">Slot 3 (Top Right)</option>
+              <option value="3">Slot 4 (Row 2)</option>
+              <option value="4">Slot 5 (Row 2)</option>
+              <option value="5">Slot 6 (Row 2)</option>
+              <option value="6">Slot 7 (Row 3)</option>
+              <option value="7">Slot 8 (Row 3)</option>
+              <option value="8">Slot 9 (Row 3)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Channel Name & Avatar -->
+        <div>
+          <label class="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">Channel Branding</label>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="relative cursor-pointer shrink-0">
+              <img id="studio-avatar-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-neutral-200 dark:border-neutral-700" />
+              <input type="file" id="studio-avatar-input" accept="image/*" class="hidden" />
+            </div>
+            <input type="text" id="studio-channel-input" value="Your Channel" class="flex-1 text-xs text-black dark:text-white bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg p-1.5 outline-none focus:border-black dark:focus:border-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Creator Diagnostics -->
+      <div class="space-y-2 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+        <label class="text-xs font-bold text-black dark:text-white uppercase tracking-wider">
+          Diagnostics
+        </label>
+        
+        <!-- Squint Blur Slider -->
+        <div class="p-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span>👁️ Squint Blur</span>
+            <span id="studio-blur-badge" class="font-mono text-black dark:text-white text-[10px] font-bold">0px</span>
+          </div>
+          <input type="range" id="studio-blur-slider" min="0" max="10" value="0" class="w-full accent-black dark:accent-white cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center justify-between p-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+            <span>⬛ B&W</span>
+            <input type="checkbox" id="studio-gray-toggle" class="rounded text-black" />
+          </label>
+          <label class="flex items-center justify-between p-2 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 cursor-pointer">
+            <span>🛑 Safe Box</span>
+            <input type="checkbox" id="studio-safe-toggle" class="rounded text-red-600" />
+          </label>
+        </div>
+      </div>
+
+    </aside>
+
+
+    <!-- RIGHT MAIN STAGE: THE FULL YOUTUBE FEED (Fills remaining space!) -->
+    <main class="flex-1 overflow-hidden relative flex flex-col bg-[#0f0f0f]">
+      
+      <!-- Fullscreen Floating Header Bar (Visible in Full Screen Mode) -->
+      <div id="studio-fs-overlay-bar" class="hidden fixed top-3 right-5 z-[1000000] items-center gap-2">
+        <button type="button" id="fs-theme-toggle" class="px-3 py-1.5 rounded-full bg-black/80 hover:bg-black text-white text-xs font-semibold shadow-2xl border border-white/20 backdrop-blur transition-all">
+          🌓 Theme
+        </button>
+        <button type="button" id="fs-shuffle-btn" class="px-3 py-1.5 rounded-full bg-black/80 hover:bg-black text-white text-xs font-semibold shadow-2xl border border-white/20 backdrop-blur transition-all">
+          🎲 Shuffle
+        </button>
+        <button id="exit-studio-fs-btn" type="button" class="px-4 py-1.5 rounded-full bg-[#ff0000] hover:bg-[#cc0000] text-white text-xs font-bold shadow-2xl transition-all">
+          ✕ Exit (Esc)
+        </button>
+      </div>
+
+      <!-- SIMULATOR CONTAINER -->
+      <div id="studio-canvas" class="simulator-wrapper yt-theme-dark flex-1 overflow-y-auto relative transition-colors">
+        
+        <!-- VIEW 1: DESKTOP HOME FEED (ENDLESS YOUTUBE FEED) -->
+        <div id="studio-view-desktop" class="block min-h-full">
+          
+          <!-- YouTube Desktop Top Header -->
+          <div class="yt-header h-14 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20 transition-colors">
+            <!-- Left: Hamburger + YT Logo -->
+            <div class="flex items-center gap-4">
+              <button class="yt-icon-btn p-1.5 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <div class="flex items-center gap-1 font-['Roboto'] font-bold text-lg tracking-tighter">
+                <div class="w-7 h-5 rounded-[6px] bg-[#ff0000] flex items-center justify-center text-white">
+                  <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="m9 8 7 4-7 4Z"/></svg>
+                </div>
+                <span>YouTube</span>
+                <span class="text-[10px] opacity-70 font-normal -mt-2">US</span>
+              </div>
+            </div>
+
+            <!-- Center: Search Bar Mockup -->
+            <div class="hidden sm:flex items-center flex-1 max-w-xl mx-4">
+              <div class="yt-search-input-wrap flex items-center w-full border rounded-l-full px-4 py-1.5 transition-colors">
+                <input type="text" placeholder="Search" readonly value="" class="yt-search-input bg-transparent text-sm outline-none w-full placeholder-[#888888] cursor-default" />
+              </div>
+              <button class="yt-search-btn border border-l-0 px-5 py-2 rounded-r-full transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Right: In-Header Fullscreen + Avatar -->
+            <div class="flex items-center gap-3">
+              <button id="in-header-fs-btn" type="button" title="Full Screen View" class="yt-icon-btn px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-current/20 hover:bg-black/5 dark:hover:bg-white/10 transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+                <span class="hidden md:inline">Fullscreen</span>
+              </button>
+
+              <button class="yt-icon-btn p-1.5 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+              </button>
+              <img id="yt-header-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-current/20" />
+            </div>
+          </div>
+
+          <!-- YouTube Category Chips Bar -->
+          <div class="yt-chips-bar px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none transition-colors">
+            <span class="yt-chip-active px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">All</span>
+            <span class="yt-chip-inactive px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Artificial Intelligence</span>
+            <span class="yt-chip-inactive px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Podcasts</span>
+            <span class="yt-chip-inactive px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Gaming</span>
+            <span class="yt-chip-inactive px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Computer Programming</span>
+            <span class="yt-chip-inactive px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Recently Uploaded</span>
+          </div>
+
+          <!-- Feed Body: Left Mini-Nav + Grid -->
+          <div class="flex">
+            <!-- Left Mini Sidebar -->
+            <div class="yt-sidebar hidden md:flex flex-col items-center gap-6 py-4 px-2 w-18 text-[10px] shrink-0 transition-colors">
+              <div class="flex flex-col items-center gap-1 cursor-pointer font-medium text-inherit">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>Home</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 cursor-pointer opacity-75 hover:opacity-100">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.5v-5l4.5 2.5-4.5 2.5z"/></svg>
+                <span>Shorts</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 cursor-pointer opacity-75 hover:opacity-100">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 8H4V6h16v2zm-2-6H6v2h12V2zm4 10v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2zm-6 4l-6-3.27v6.53L16 16z"/></svg>
+                <span>Subscriptions</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 cursor-pointer opacity-75 hover:opacity-100">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                <span>You</span>
+              </div>
+            </div>
+
+            <!-- Deep Scrollable Grid Container -->
+            <div class="flex-1 p-4 sm:p-6 space-y-8">
+              <!-- Top Row (3 Cards) -->
+              <div id="studio-top-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-6 gap-x-4"></div>
+
+              <!-- Shorts Shelf -->
+              <div class="yt-divider pt-4 border-t transition-colors">
+                <div class="flex items-center gap-2 mb-4">
+                  <div class="w-6 h-6 rounded bg-[#ff0000] flex items-center justify-center text-white">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.5v-5l4.5 2.5-4.5 2.5z"/></svg>
+                  </div>
+                  <span class="text-base font-bold font-['Roboto']">Shorts</span>
+                </div>
+                <div id="studio-shorts-shelf" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3.5"></div>
+              </div>
+
+              <!-- Bottom Row (6+ Cards) -->
+              <div id="studio-bottom-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-6 gap-x-4 pt-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: MOBILE VIEW -->
+        <div id="studio-view-mobile" class="hidden p-6 flex justify-center bg-inherit">
+          <div class="w-full max-w-[390px] bg-inherit border-4 border-current/20 rounded-[44px] shadow-2xl overflow-hidden text-inherit flex flex-col font-['Roboto']">
+            <!-- Mobile Top Bar -->
+            <div class="h-8 px-6 flex items-center justify-between text-[11px] font-semibold opacity-75">
+              <span>9:41</span>
+              <div class="w-20 h-4 bg-black rounded-full mx-auto"></div>
+              <span>5G</span>
+            </div>
+            <!-- Mobile YouTube Header -->
+            <div class="yt-header px-4 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-1 text-base font-bold">
+                <div class="w-6 h-4 rounded bg-[#ff0000] flex items-center justify-center text-white">
+                  <svg class="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24"><path d="m9 8 7 4-7 4Z"/></svg>
+                </div>
+                <span>YouTube</span>
+              </div>
+              <img id="mobile-top-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="w-6 h-6 rounded-full object-cover" />
+            </div>
+            <!-- Mobile Scroll List -->
+            <div id="studio-mobile-scroll" class="overflow-y-auto max-h-[600px] space-y-4 pb-6"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: SIDEBAR VIEW -->
+        <div id="studio-view-sidebar" class="hidden p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-3 font-['Roboto']">
+              <div class="aspect-video w-full rounded-2xl bg-black flex items-center justify-center relative overflow-hidden border border-current/20">
+                <img src="https://images.unsplash.com/photo-1593508512255-86ab42a8e620?w=1280&auto=format&fit=crop&q=80" alt="Active Video" class="w-full h-full object-cover opacity-70" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                  <span class="text-xs text-white">▶ 04:15 / 18:42</span>
+                </div>
+              </div>
+              <h3 class="card-title text-base sm:text-lg font-bold leading-snug">The Truth About Apple Vision Pro (6 Months Later)</h3>
+            </div>
+            <div id="studio-sidebar-scroll" class="lg:col-span-5 space-y-3 font-['Roboto'] max-h-[600px] overflow-y-auto pr-1">
+              <div class="text-sm font-bold mb-2">Up Next</div>
+              <div id="studio-sidebar-items" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: A/B COMPARISON ARENA -->
+        <div id="studio-view-comparison" class="hidden p-6">
+          <div class="max-w-4xl mx-auto space-y-6">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-neutral-900 text-white border border-neutral-800">
+              <h3 class="text-sm font-bold flex items-center gap-2"><span>🥊</span> A/B/C/D Multi-Thumbnail Comparison Arena</h3>
+              <div class="flex items-center gap-2 text-xs">
+                <span>Zoom:</span>
+                <input type="range" id="studio-arena-zoom" min="50" max="150" value="100" class="accent-white" />
+              </div>
+            </div>
+            <div id="studio-arena-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Arena Card A -->
+              <div class="p-3.5 rounded-xl bg-neutral-900 text-white border-2 border-white space-y-2">
+                <div class="text-xs font-bold text-white">Variation A (Primary)</div>
+                <div class="aspect-video w-full rounded-lg overflow-hidden bg-black relative">
+                  <img id="arena-slot-A" src={SAMPLE_USER_THUMBNAILS[0].url} alt="Arena A" class="w-full h-full object-cover" />
+                  <div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-mono text-white">14:28</div>
+                </div>
+                <h5 class="text-xs font-semibold text-white yt-title-clamp-1 live-user-title">I Built an AI in 24 Hours That Replaced My Job</h5>
+              </div>
+
+              <!-- Arena Card B -->
+              <div class="p-3.5 rounded-xl bg-neutral-900 text-white border-2 border-neutral-500 space-y-2">
+                <div class="text-xs font-bold text-neutral-300">Variation B</div>
+                <div class="aspect-video w-full rounded-lg overflow-hidden bg-black relative">
+                  <img id="arena-slot-B" src={SAMPLE_USER_THUMBNAILS[1].url} alt="Arena B" class="w-full h-full object-cover" />
+                  <div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-mono text-white">14:28</div>
+                </div>
+                <h5 class="text-xs font-semibold text-white yt-title-clamp-1">DON'T Use AI Until You Watch This!</h5>
+              </div>
+
+              <!-- Arena Card C -->
+              <div class="p-3.5 rounded-xl bg-neutral-900 text-white border-2 border-neutral-500 space-y-2">
+                <div class="text-xs font-bold text-neutral-300">Variation C</div>
+                <div class="aspect-video w-full rounded-lg overflow-hidden bg-black relative">
+                  <img id="arena-slot-C" src={SAMPLE_USER_THUMBNAILS[2].url} alt="Arena C" class="w-full h-full object-cover" />
+                  <div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-mono text-white">14:28</div>
+                </div>
+                <h5 class="text-xs font-semibold text-white yt-title-clamp-1">The AI Revolution Nobody Is Talking About...</h5>
+              </div>
+
+              <!-- Arena Card D -->
+              <div class="p-3.5 rounded-xl bg-neutral-900 text-white border-2 border-neutral-500 space-y-2">
+                <div class="text-xs font-bold text-neutral-300">Variation D</div>
+                <div class="aspect-video w-full rounded-lg overflow-hidden bg-black relative">
+                  <img id="arena-slot-D" src={SAMPLE_USER_THUMBNAILS[3].url} alt="Arena D" class="w-full h-full object-cover" />
+                  <div class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-mono text-white">14:28</div>
+                </div>
+                <h5 class="text-xs font-semibold text-white yt-title-clamp-1">Human Coder vs $0 AI Agent: Who Wins?</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</div>
+
+<!-- Interactive Studio Engine Script -->
+<script>
+  import { SAMPLE_USER_THUMBNAILS, NICHE_PRESETS } from '../../data/mockFeedData';
+  import { toPng } from 'html-to-image';
+  import confetti from 'canvas-confetti';
+
+  let currentSlot = 'A';
+  let currentNiche = 'tech';
+  let isDarkMode = true;
+  let isGrayscale = false;
+  let isSafeZone = false;
+  let currentBlur = 0;
+  let isFullscreen = false;
+  let userFeedSlot = 1;
+
+  const userThumbnails: Record<string, string> = {
+    A: SAMPLE_USER_THUMBNAILS[0].url,
+    B: SAMPLE_USER_THUMBNAILS[1].url,
+    C: SAMPLE_USER_THUMBNAILS[2].url,
+    D: SAMPLE_USER_THUMBNAILS[3].url,
+  };
+
+  // Check if image was passed from Landing page
+  const passedImg = sessionStorage.getItem('tt_user_thumb');
+  if (passedImg) {
+    userThumbnails['A'] = passedImg;
+    const prevA = document.getElementById('slot-preview-A') as HTMLImageElement;
+    if (prevA) prevA.src = passedImg;
+    const arenaA = document.getElementById('arena-slot-A') as HTMLImageElement;
+    if (arenaA) arenaA.src = passedImg;
+    sessionStorage.removeItem('tt_user_thumb');
+  }
+
+  let userDetails = {
+    title: 'I Built an AI in 24 Hours That Replaced My Job',
+    views: '245K views',
+    date: '3 hours ago',
+    duration: '14:28',
+    channel: 'Your Channel',
+    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+    isVerified: true
+  };
+
+  // DOM Elements
+  const titleInput = document.getElementById('studio-title-input') as HTMLTextAreaElement;
+  const viewsInput = document.getElementById('studio-views-input') as HTMLInputElement;
+  const dateInput = document.getElementById('studio-date-input') as HTMLInputElement;
+  const durInput = document.getElementById('studio-dur-input') as HTMLInputElement;
+  const channelInput = document.getElementById('studio-channel-input') as HTMLInputElement;
+  const slotSelect = document.getElementById('studio-slot-select') as HTMLSelectElement;
+  const charCount = document.getElementById('studio-char-count');
+  const truncAlert = document.getElementById('studio-trunc-alert');
+  const canvas = document.getElementById('studio-canvas');
+
+  function updateDetails() {
+    userDetails.title = titleInput?.value || 'Untitled Video';
+    userDetails.views = viewsInput?.value || '0 views';
+    userDetails.date = dateInput?.value || 'Just now';
+    userDetails.duration = durInput?.value || '10:00';
+    userDetails.channel = channelInput?.value || 'Channel Name';
+
+    const len = userDetails.title.length;
+    if (charCount) charCount.textContent = `${len} / 100`;
+    if (len > 50) {
+      truncAlert?.classList.remove('hidden');
+    } else {
+      truncAlert?.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.live-user-title').forEach(el => el.textContent = userDetails.title);
+    document.querySelectorAll('.live-user-views').forEach(el => el.textContent = userDetails.views);
+    document.querySelectorAll('.live-user-date').forEach(el => el.textContent = userDetails.date);
+    document.querySelectorAll('.live-user-dur').forEach(el => el.textContent = userDetails.duration);
+    document.querySelectorAll('.live-user-channel').forEach(el => el.textContent = userDetails.channel);
+    document.querySelectorAll('.live-user-avatar').forEach((el: any) => el.src = userDetails.avatar);
+    document.querySelectorAll('.live-user-thumb').forEach((el: any) => el.src = userThumbnails[currentSlot]);
+  }
+
+  titleInput?.addEventListener('input', updateDetails);
+  viewsInput?.addEventListener('input', updateDetails);
+  dateInput?.addEventListener('input', updateDetails);
+  durInput?.addEventListener('input', updateDetails);
+  channelInput?.addEventListener('input', updateDetails);
+
+  // Slot Select Change
+  slotSelect?.addEventListener('change', () => {
+    if (slotSelect.value === 'random') {
+      userFeedSlot = Math.floor(Math.random() * 9);
+    } else {
+      userFeedSlot = Number(slotSelect.value);
+    }
+    renderFeed(currentNiche);
+  });
+
+  // Slot variation card clicks (A, B, C, D)
+  function setActiveSlot(slot: string) {
+    currentSlot = slot;
+    document.querySelectorAll('.studio-slot-card').forEach(card => {
+      card.classList.remove('border-black', 'dark:border-white', 'border-2');
+      card.classList.add('border-neutral-200', 'dark:border-neutral-800');
+    });
+    const active = document.getElementById(`slot-card-${slot}`);
+    if (active) {
+      active.classList.remove('border-neutral-200', 'dark:border-neutral-800');
+      active.classList.add('border-black', 'dark:border-white', 'border-2');
+    }
+    document.querySelectorAll('.live-user-thumb').forEach((el: any) => {
+      el.src = userThumbnails[slot];
+    });
+  }
+
+  function handleSlotImageFile(file: File, slot: string) {
+    if (!file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    userThumbnails[slot] = url;
+    const prev = document.getElementById(`slot-preview-${slot}`) as HTMLImageElement;
+    if (prev) prev.src = url;
+    const arenaImg = document.getElementById(`arena-slot-${slot}`) as HTMLImageElement;
+    if (arenaImg) arenaImg.src = url;
+    setActiveSlot(slot);
+  }
+
+  // Clicking ANY of the A, B, C, D variation thumbnail cards directly opens local device file picker
+  document.querySelectorAll('.studio-slot-card').forEach(card => {
+    const slot = card.getAttribute('data-slot');
+    if (!slot) return;
+
+    card.addEventListener('click', () => {
+      setActiveSlot(slot);
+      fileInput?.click();
+    });
+
+    // Drag & Drop on individual slot card
+    card.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      card.classList.add('border-black', 'dark:border-white', 'scale-105');
+    });
+
+    card.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      card.classList.remove('scale-105');
+    });
+
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      card.classList.remove('scale-105');
+      const file = (e as DragEvent).dataTransfer?.files?.[0];
+      if (file) handleSlotImageFile(file, slot);
+    });
+  });
+
+  // Global Paste (Ctrl+V) handler
+  window.addEventListener('paste', (e: ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        const blob = items[i].getAsFile();
+        if (blob) {
+          handleSlotImageFile(blob, currentSlot);
+          break;
+        }
+      }
+    }
+  });
+
+  // File Upload Input
+  const fileInput = document.getElementById('studio-upload-input') as HTMLInputElement;
+  const triggerFileBtn = document.getElementById('studio-trigger-file-btn');
+
+  triggerFileBtn?.addEventListener('click', () => fileInput?.click());
+
+  fileInput?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file) handleSlotImageFile(file, currentSlot);
+    // reset input value so re-selecting same file triggers change
+    fileInput.value = '';
+  });
+
+  // Avatar Upload
+  const avatarImg = document.getElementById('studio-avatar-img');
+  const avatarInput = document.getElementById('studio-avatar-input') as HTMLInputElement;
+
+  avatarImg?.addEventListener('click', () => avatarInput?.click());
+  avatarInput?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      userDetails.avatar = url;
+      if (avatarImg) (avatarImg as HTMLImageElement).src = url;
+      const headerAv = document.getElementById('yt-header-avatar') as HTMLImageElement;
+      if (headerAv) headerAv.src = url;
+      const mobileAv = document.getElementById('mobile-top-avatar') as HTMLImageElement;
+      if (mobileAv) mobileAv.src = url;
+      document.querySelectorAll('.live-user-avatar').forEach((el: any) => el.src = url);
+    }
+  });
+
+  // User Card HTML Template
+  function getUserCardHTML() {
+    return `
+      <div class="yt-video-card group cursor-pointer relative">
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-[#222222] relative mb-3">
+          <img class="live-user-thumb w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" src="${userThumbnails[currentSlot]}" alt="Your Thumbnail" />
+          <div class="live-user-dur absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-medium font-['Roboto'] text-white">${userDetails.duration}</div>
+          <div class="safe-zone-box ${isSafeZone ? '' : 'hidden'} absolute bottom-0 right-0 w-[28%] h-[28%] bg-red-600/50 border border-red-400 rounded-br-xl pointer-events-none flex items-center justify-center text-[9px] font-mono text-white font-bold animate-badge-pulse">
+            Safe Zone
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <img class="live-user-avatar w-9 h-9 rounded-full object-cover shrink-0 mt-0.5 border border-current/20" src="${userDetails.avatar}" alt="Avatar" />
+          <div class="flex-1 min-w-0">
+            <h4 class="live-user-title card-title text-sm font-semibold yt-title-clamp leading-snug mb-1 font-['Roboto']">
+              ${userDetails.title}
+            </h4>
+            <div class="flex items-center gap-1 text-xs yt-subtext font-['Roboto']">
+              <span class="live-user-channel truncate font-medium">${userDetails.channel}</span>
+              <svg class="card-verified w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>
+            </div>
+            <div class="text-xs yt-subtext font-['Roboto']">
+              <span class="live-user-views">${userDetails.views}</span> • <span class="live-user-date">${userDetails.date}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Competitor Card HTML Template
+  function getCompCardHTML(v: any) {
+    return `
+      <div class="yt-video-card group cursor-pointer">
+        <div class="aspect-video w-full rounded-xl overflow-hidden bg-[#222222] relative mb-3">
+          <img class="card-thumb w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" src="${v.thumbnail}" alt="Thumbnail" />
+          <div class="card-dur absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-medium font-['Roboto'] text-white">${v.duration}</div>
+          <div class="safe-zone-box ${isSafeZone ? '' : 'hidden'} absolute bottom-0 right-0 w-[28%] h-[28%] bg-red-600/40 border border-red-500 rounded-br-xl pointer-events-none flex items-center justify-center text-[9px] font-mono text-white">Safe Zone</div>
+        </div>
+        <div class="flex gap-3">
+          <img class="card-avatar w-9 h-9 rounded-full object-cover shrink-0 mt-0.5" src="${v.channelAvatar}" alt="${v.channelName}" />
+          <div class="flex-1 min-w-0">
+            <h4 class="card-title text-sm font-semibold yt-title-clamp leading-snug mb-1 font-['Roboto']">${v.title}</h4>
+            <div class="flex items-center gap-1 text-xs yt-subtext font-['Roboto']">
+              <span class="card-channel truncate">${v.channelName}</span>
+              ${v.isVerified ? '<svg class="card-verified w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>' : ''}
+            </div>
+            <div class="text-xs yt-subtext font-['Roboto']">
+              <span class="card-views">${v.views}</span> • <span class="card-date">${v.uploadedAt}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Render Full Dynamic YouTube Feed
+  function renderFeed(nicheKey: string) {
+    const preset = NICHE_PRESETS[nicheKey] || NICHE_PRESETS.tech;
+    currentNiche = nicheKey;
+
+    const topGrid = document.getElementById('studio-top-grid');
+    const bottomGrid = document.getElementById('studio-bottom-grid');
+    const allVideos = [...preset.videos];
+
+    // Render Top Grid (Slots 0, 1, 2)
+    let topHTML = '';
+    for (let i = 0; i < 3; i++) {
+      if (userFeedSlot === i) {
+        topHTML += getUserCardHTML();
+      } else {
+        const compIndex = userFeedSlot < 3 && i > userFeedSlot ? i - 1 : i;
+        const compVideo = allVideos[compIndex] || allVideos[0];
+        topHTML += getCompCardHTML(compVideo);
+      }
+    }
+    if (topGrid) topGrid.innerHTML = topHTML;
+
+    // Render Bottom Grid (Slots 3 to 8)
+    let bottomHTML = '';
+    for (let i = 3; i < 9; i++) {
+      if (userFeedSlot === i) {
+        bottomHTML += getUserCardHTML();
+      } else {
+        const compIndex = userFeedSlot >= 3 && i > userFeedSlot ? i - 1 : i;
+        const compVideo = allVideos[compIndex] || allVideos[compIndex % allVideos.length];
+        bottomHTML += getCompCardHTML(compVideo);
+      }
+    }
+    if (bottomGrid) bottomGrid.innerHTML = bottomHTML;
+
+    // Render Shorts Shelf
+    const shortsShelf = document.getElementById('studio-shorts-shelf');
+    if (shortsShelf && preset.shorts) {
+      shortsShelf.innerHTML = preset.shorts.map(s => `
+        <div class="group relative cursor-pointer">
+          <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#222222] relative mb-2">
+            <img src="${s.thumbnail}" alt="${s.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2.5">
+              <div class="text-white text-[11px] font-semibold font-['Roboto'] leading-tight yt-title-clamp">
+                ${s.title}
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] yt-subtext font-['Roboto']">${s.views}</div>
+        </div>
+      `).join('');
+    }
+
+    // Render Mobile Feed
+    const mobileScroll = document.getElementById('studio-mobile-scroll');
+    if (mobileScroll && preset.videos) {
+      let mobHTML = '';
+      const mobSlot = userFeedSlot % 4;
+      for (let i = 0; i < 6; i++) {
+        if (i === mobSlot) {
+          mobHTML += `
+            <div class="yt-divider space-y-2 border-b pb-4 transition-colors">
+              <div class="aspect-video w-full bg-[#222222] relative">
+                <img class="live-user-thumb w-full h-full object-cover" src="${userThumbnails[currentSlot]}" alt="Thumb" />
+                <div class="live-user-dur absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-medium text-white">${userDetails.duration}</div>
+              </div>
+              <div class="px-3 flex gap-3">
+                <img class="live-user-avatar w-9 h-9 rounded-full object-cover shrink-0 mt-0.5" src="${userDetails.avatar}" alt="Avatar" />
+                <div class="flex-1 min-w-0">
+                  <h4 class="live-user-title card-title text-sm font-medium yt-title-clamp leading-snug mb-0.5">${userDetails.title}</h4>
+                  <div class="text-[12px] yt-subtext">
+                    <span class="live-user-channel">${userDetails.channel}</span> • <span class="live-user-views">${userDetails.views}</span> • <span class="live-user-date">${userDetails.date}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const v = preset.videos[i];
+          if (v) {
+            mobHTML += `
+              <div class="yt-divider space-y-2 border-b pb-4 transition-colors">
+                <div class="aspect-video w-full bg-[#222222] relative">
+                  <img class="w-full h-full object-cover" src="${v.thumbnail}" alt="${v.title}" />
+                  <div class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-[11px] font-medium text-white">${v.duration}</div>
+                </div>
+                <div class="px-3 flex gap-3">
+                  <img class="w-9 h-9 rounded-full object-cover shrink-0 mt-0.5" src="${v.channelAvatar}" alt="${v.channelName}" />
+                  <div class="flex-1 min-w-0">
+                    <h4 class="card-title text-sm font-medium yt-title-clamp leading-snug mb-0.5">${v.title}</h4>
+                    <div class="text-[12px] yt-subtext">
+                      <span>${v.channelName}</span> • <span>${v.views}</span> • <span>${v.uploadedAt}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
+      }
+      mobileScroll.innerHTML = mobHTML;
+    }
+
+    // Render Sidebar Items
+    const sidebarItems = document.getElementById('studio-sidebar-items');
+    if (sidebarItems && preset.videos) {
+      let sideHTML = `
+        <div class="group flex gap-2.5 p-1.5 rounded-xl hover:bg-current/10 cursor-pointer transition-colors">
+          <div class="w-40 aspect-video rounded-lg overflow-hidden bg-[#222222] shrink-0 relative">
+            <img class="live-user-thumb w-full h-full object-cover" src="${userThumbnails[currentSlot]}" alt="User Thumb" />
+            <div class="live-user-dur absolute bottom-1 right-1 px-1 py-0.2 rounded bg-black/80 text-[10px] font-medium text-white">${userDetails.duration}</div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="live-user-title card-title text-xs font-medium yt-title-clamp leading-snug mb-1">${userDetails.title}</h4>
+            <div class="live-user-channel text-[11px] yt-subtext truncate">${userDetails.channel}</div>
+            <div class="text-[11px] yt-subtext">
+              <span class="live-user-views">${userDetails.views}</span> • <span class="live-user-date">${userDetails.date}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      sideHTML += preset.videos.slice(0, 6).map(v => `
+        <div class="group flex gap-2.5 p-1.5 rounded-xl hover:bg-current/10 cursor-pointer transition-colors">
+          <div class="w-40 aspect-video rounded-lg overflow-hidden bg-[#222222] shrink-0 relative">
+            <img class="w-full h-full object-cover" src="${v.thumbnail}" alt="${v.title}" />
+            <div class="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-black/80 text-[10px] font-medium text-white">${v.duration}</div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="card-title text-xs font-medium yt-title-clamp leading-snug mb-1">${v.title}</h4>
+            <div class="text-[11px] yt-subtext truncate">${v.channelName}</div>
+            <div class="text-[11px] yt-subtext">
+              <span>${v.views}</span> • <span>${v.uploadedAt}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      sidebarItems.innerHTML = sideHTML;
+    }
+  }
+
+  // Shuffle Function
+  function shuffleStudioFeed() {
+    const preset = NICHE_PRESETS[currentNiche];
+    if (preset) {
+      preset.videos = [...preset.videos].sort(() => Math.random() - 0.5);
+      userFeedSlot = Math.floor(Math.random() * 9);
+      if (slotSelect) slotSelect.value = 'random';
+      renderFeed(currentNiche);
+      confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 } });
+    }
+  }
+
+  document.getElementById('studio-shuffle-btn')?.addEventListener('click', shuffleStudioFeed);
+  document.getElementById('fs-shuffle-btn')?.addEventListener('click', shuffleStudioFeed);
+
+  // Niche Selector
+  document.getElementById('studio-niche-select')?.addEventListener('change', (e) => {
+    renderFeed((e.target as HTMLSelectElement).value);
+  });
+
+  // View Switcher Tabs & Panels
+  const viewTabs = document.querySelectorAll('.studio-view-tab');
+  const viewPanels: Record<string, HTMLElement | null> = {
+    desktop: document.getElementById('studio-view-desktop'),
+    mobile: document.getElementById('studio-view-mobile'),
+    sidebar: document.getElementById('studio-view-sidebar'),
+    comparison: document.getElementById('studio-view-comparison'),
+  };
+
+  function switchViewTab(v: string) {
+    if (!viewPanels[v]) return;
+    viewTabs.forEach(t => {
+      t.classList.remove('active', 'bg-[#171717]', 'dark:bg-white', 'text-white', 'dark:text-black');
+      t.classList.add('text-[#666]', 'dark:text-[#a1a1a1]');
+    });
+
+    const activeTab = document.querySelector(`.studio-view-tab[data-view="${v}"]`);
+    if (activeTab) {
+      activeTab.classList.add('active', 'bg-[#171717]', 'dark:bg-white', 'text-white', 'dark:text-black');
+      activeTab.classList.remove('text-[#666]', 'dark:text-[#a1a1a1]');
+    }
+
+    Object.values(viewPanels).forEach(p => {
+      p?.classList.add('hidden');
+      p?.classList.remove('block');
+    });
+    viewPanels[v]?.classList.remove('hidden');
+    viewPanels[v]?.classList.add('block');
+  }
+
+  viewTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const v = tab.getAttribute('data-view') || 'desktop';
+      switchViewTab(v);
+    });
+  });
+
+  // Load Demo Data Function
+  function loadDemoSet() {
+    SAMPLE_USER_THUMBNAILS.forEach(item => {
+      const slot = item.id as 'A' | 'B' | 'C' | 'D';
+      userThumbnails[slot] = item.url;
+      const preview = document.getElementById(`slot-preview-${slot}`) as HTMLImageElement;
+      if (preview) preview.src = item.url;
+      const arenaThumb = document.getElementById(`arena-slot-${slot}`) as HTMLImageElement;
+      if (arenaThumb) arenaThumb.src = item.url;
+    });
+
+    if (titleInput) titleInput.value = SAMPLE_USER_THUMBNAILS[0].title;
+    if (viewsInput) viewsInput.value = '245K views';
+    if (dateInput) dateInput.value = '3 hours ago';
+    if (durInput) durInput.value = '14:28';
+    if (channelInput) channelInput.value = 'AI Engineering Lab';
+
+    setActiveSlot('A');
+    renderFeed('tech');
+    updateDetails();
+
+    confetti({
+      particleCount: 40,
+      spread: 60,
+      origin: { y: 0.6 }
+    });
+  }
+
+  // Theme Toggles
+  function setYouTubeTheme(dark: boolean) {
+    isDarkMode = dark;
+    const btnDark = document.getElementById('studio-yt-theme-dark');
+    const btnLight = document.getElementById('studio-yt-theme-light');
+
+    if (dark) {
+      canvas?.classList.add('yt-theme-dark');
+      canvas?.classList.remove('yt-theme-light');
+      btnDark?.classList.add('bg-[#171717]', 'text-white');
+      btnDark?.classList.remove('text-[#666]');
+      btnLight?.classList.remove('bg-[#171717]', 'text-white');
+      btnLight?.classList.add('text-[#666]');
+    } else {
+      canvas?.classList.remove('yt-theme-dark');
+      canvas?.classList.add('yt-theme-light');
+      btnLight?.classList.add('bg-[#171717]', 'text-white');
+      btnLight?.classList.remove('text-[#666]');
+      btnDark?.classList.remove('bg-[#171717]', 'text-white');
+      btnDark?.classList.add('text-[#666]');
+    }
+  }
+
+  document.getElementById('studio-yt-theme-dark')?.addEventListener('click', () => setYouTubeTheme(true));
+  document.getElementById('studio-yt-theme-light')?.addEventListener('click', () => setYouTubeTheme(false));
+  document.getElementById('fs-theme-toggle')?.addEventListener('click', () => setYouTubeTheme(!isDarkMode));
+
+  // Full Screen Mode for YouTube Canvas ONLY
+  const fsBtn = document.getElementById('studio-fullscreen-btn');
+  const inHeaderFs = document.getElementById('in-header-fs-btn');
+  const exitFs = document.getElementById('exit-studio-fs-btn');
+  const fsOverlay = document.getElementById('studio-fs-overlay-bar');
+
+  function toggleFullscreen() {
+    if (!canvas) return;
+    isFullscreen = !isFullscreen;
+
+    if (isFullscreen) {
+      canvas.classList.add('yt-fullscreen-active');
+      fsOverlay?.classList.remove('hidden');
+      fsOverlay?.classList.add('flex');
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } else {
+      canvas.classList.remove('yt-fullscreen-active');
+      fsOverlay?.classList.add('hidden');
+      fsOverlay?.classList.remove('flex');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  }
+
+  fsBtn?.addEventListener('click', toggleFullscreen);
+  inHeaderFs?.addEventListener('click', toggleFullscreen);
+  exitFs?.addEventListener('click', toggleFullscreen);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isFullscreen) toggleFullscreen();
+  });
+
+  // Diagnostics
+  const blurSlider = document.getElementById('studio-blur-slider') as HTMLInputElement;
+  const blurBadge = document.getElementById('studio-blur-badge');
+  const grayToggle = document.getElementById('studio-gray-toggle') as HTMLInputElement;
+  const safeToggle = document.getElementById('studio-safe-toggle') as HTMLInputElement;
+
+  function applyFilters() {
+    currentBlur = Number(blurSlider?.value || 0);
+    if (blurBadge) blurBadge.textContent = `${currentBlur}px`;
+
+    let f = '';
+    if (currentBlur > 0) f += `blur(${currentBlur}px) `;
+    if (isGrayscale) f += 'grayscale(100%) ';
+    if (canvas) canvas.style.filter = f.trim() || 'none';
+  }
+
+  blurSlider?.addEventListener('input', applyFilters);
+  grayToggle?.addEventListener('change', () => {
+    isGrayscale = grayToggle.checked;
+    applyFilters();
+  });
+
+  safeToggle?.addEventListener('change', () => {
+    isSafeZone = safeToggle.checked;
+    document.querySelectorAll('.safe-zone-box').forEach(b => {
+      if (isSafeZone) b.classList.remove('hidden');
+      else b.classList.add('hidden');
+    });
+  });
+
+  // Arena Zoom
+  const arenaZoom = document.getElementById('studio-arena-zoom') as HTMLInputElement;
+  const arenaGrid = document.getElementById('studio-arena-grid');
+  arenaZoom?.addEventListener('input', () => {
+    const z = Number(arenaZoom.value || 100);
+    if (arenaGrid) {
+      arenaGrid.style.transform = `scale(${z / 100})`;
+      arenaGrid.style.transformOrigin = 'top center';
+    }
+  });
+
+  // Export PNG
+  const exportBtn = document.getElementById('studio-export-btn');
+  exportBtn?.addEventListener('click', async () => {
+    if (!canvas) return;
+    const old = exportBtn.innerHTML;
+    exportBtn.innerHTML = '<span>⏳ Exporting...</span>';
+    exportBtn.setAttribute('disabled', 'true');
+
+    try {
+      const prevFilter = canvas.style.filter;
+      canvas.style.filter = 'none';
+
+      const dataUrl = await toPng(canvas, { quality: 0.95, pixelRatio: 2 });
+      canvas.style.filter = prevFilter;
+
+      const a = document.createElement('a');
+      a.download = `youtube-thumbnail-test-${Date.now()}.png`;
+      a.href = dataUrl;
+      a.click();
+
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.5 } });
+    } catch (err) {
+      console.error(err);
+      alert('Unable to export PNG.');
+    } finally {
+      exportBtn.innerHTML = old;
+      exportBtn.removeAttribute('disabled');
+    }
+  });
+
+  // Mobile Drawer Toggle Handlers
+  const mobileDrawerBtn = document.getElementById('mobile-drawer-toggle-btn');
+  const closeDrawerBtn = document.getElementById('close-mobile-drawer-btn');
+  const drawerBackdrop = document.getElementById('mobile-drawer-backdrop');
+  const sidebarPanel = document.getElementById('studio-sidebar-panel');
+
+  function openMobileDrawer() {
+    sidebarPanel?.classList.remove('-translate-x-full');
+    sidebarPanel?.classList.add('translate-x-0');
+    drawerBackdrop?.classList.remove('hidden');
+  }
+
+  function closeMobileDrawer() {
+    sidebarPanel?.classList.add('-translate-x-full');
+    sidebarPanel?.classList.remove('translate-x-0');
+    drawerBackdrop?.classList.add('hidden');
+  }
+
+  mobileDrawerBtn?.addEventListener('click', openMobileDrawer);
+  closeDrawerBtn?.addEventListener('click', closeMobileDrawer);
+  drawerBackdrop?.addEventListener('click', closeMobileDrawer);
+
+  document.getElementById('mobile-theme-toggle-btn')?.addEventListener('click', () => setYouTubeTheme(!isDarkMode));
+  document.getElementById('mobile-shuffle-btn')?.addEventListener('click', shuffleStudioFeed);
+
+  // Initialize
+  renderFeed('tech');
+  updateDetails();
+  setYouTubeTheme(true);
+
+  // Check URL Search Params for View Mode Tab (e.g. ?view=comparison or ?view=mobile)
+  const urlParams = new URLSearchParams(window.location.search);
+  const targetView = urlParams.get('view');
+  if (targetView && viewPanels[targetView]) {
+    switchViewTab(targetView);
+  }
+
+  // Check if demo requested from homepage
+  if (sessionStorage.getItem('tt_load_demo') === 'true') {
+    sessionStorage.removeItem('tt_load_demo');
+    loadDemoSet();
+  }
+</script>

@@ -1,0 +1,124 @@
+---
+// src/components/FeaturesSection.astro
+---
+
+<section id="features" class="py-16 md:py-24 bg-white dark:bg-[#0a0a0a] border-t border-[#ebebeb] dark:border-[#272727] transition-colors">
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Section Eyebrow & Title -->
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fafafa] dark:bg-[#171717] border border-[#ebebeb] dark:border-[#333333] text-xs font-semibold font-['Geist_Mono'] text-[#4d4d4d] dark:text-[#a1a1a1] mb-4">
+        <span>⚡ COMPETITIVE ADVANTAGE</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-1.28px] text-[#171717] dark:text-white font-['Geist'] mb-4">
+        Engineered for professional YouTube creators.
+      </h2>
+      <p class="text-base sm:text-lg text-[#4d4d4d] dark:text-[#a1a1a1] font-['Geist'] leading-relaxed">
+        Legacy previewers are bloated with paywalls and outdated 2019 layouts. 
+        ThumbnailTester AI is built with modern feed reality in mind.
+      </p>
+    </div>
+
+    <!-- Feature Cards Grid (3-Up on Desktop) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-['Geist']">
+      
+      <!-- Card 1 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          📱
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          Mobile Truncation Safety
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          Over 72% of YouTube traffic is mobile. Titles exceeding 50 characters get aggressively cut off with ellipses on smartphone feeds. Our live meter prevents you from burying key hooks.
+        </p>
+        <div class="text-xs font-mono text-[#0070f3] flex items-center gap-1">
+          <span>✓ 50-character limit warning</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          🔥
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          Integrated Shorts Shelf Feed
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          Modern YouTube embeds vertical Shorts carousels directly into the home feed between long-form video rows. Test how your 16:9 thumbnail stands out against vibrant vertical reels.
+        </p>
+        <div class="text-xs font-mono text-[#ff0080] flex items-center gap-1">
+          <span>✓ Authentic 2025/2026 feed dynamics</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          🔒
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          100% Client-Side Privacy
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          Zero remote uploads. Your unreleased video thumbnails, sensitive project ideas, and brand concepts never touch external cloud servers. Pure in-browser rendering with zero latency.
+        </p>
+        <div class="text-xs font-mono text-[#50e3c2] flex items-center gap-1">
+          <span>✓ Zero server calls & zero storage</span>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          👁️
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          Squint Blur & B&W Diagnostics
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          The famous "Squint Test" used by MrBeast and top creators. Simulate 3-foot phone viewing distance with our 0-10px blur slider and verify tonal values with monochrome grayscale mode.
+        </p>
+        <div class="text-xs font-mono text-[#7928ca] flex items-center gap-1">
+          <span>✓ Visual focal point stress-test</span>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          🛑
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          Timestamp Safe-Zone Overlay
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          YouTube places a black duration badge in the bottom-right corner. Our interactive collision detector guarantees you never hide critical text, logos, or human expressions behind it.
+        </p>
+        <div class="text-xs font-mono text-[#ee0000] flex items-center gap-1">
+          <span>✓ Prevents obscured thumbnail text</span>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="p-6 sm:p-8 rounded-2xl bg-[#fafafa] dark:bg-[#121212] border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 hover:shadow-subtle-2 transition-all group">
+        <div class="w-12 h-12 rounded-xl bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#333333] shadow-sm flex items-center justify-center text-xl mb-6 group-hover:scale-110 transition-transform">
+          🥊
+        </div>
+        <h3 class="text-lg font-semibold tracking-tight text-[#171717] dark:text-white mb-2">
+          4-Way A/B/C/D Comparison
+        </h3>
+        <p class="text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed mb-4">
+          Why settle for A/B testing two designs when you can compare four variations side-by-side with synchronized zoom? Export high-res comparison cards ready for Discord, Reddit, and X polls.
+        </p>
+        <div class="text-xs font-mono text-[#f5a623] flex items-center gap-1">
+          <span>✓ 1-Click High-Res PNG snapshots</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

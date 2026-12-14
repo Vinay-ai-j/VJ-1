@@ -1,0 +1,60 @@
+---
+// src/components/FAQSection.astro
+const faqs = [
+  {
+    question: "What are the exact YouTube thumbnail dimensions and specifications?",
+    answer: "YouTube recommends an image resolution of 1280 × 720 pixels with a minimum width of 640 pixels. The aspect ratio must be 16:9, under 2MB in file size, and saved in JPG, PNG, or WebP format."
+  },
+  {
+    question: "Why is the 50-character title truncation warning crucial for CTR?",
+    answer: "Over 70% of YouTube viewership occurs on smartphones. The official YouTube mobile app truncates video titles at approximately 50 characters with an ellipsis (...). If your curiosity hook or primary keyword comes after character 50, mobile viewers will never see it in their home feed."
+  },
+  {
+    question: "What is the 'Squint Test' and how do top creators use it?",
+    answer: "The squint test involves blurring your vision (or using our 0–10px blur slider) to evaluate whether the thumbnail's core focal point, facial emotion, or main subject is instantly recognizable without reading text. If your thumbnail looks like visual mud when blurred, viewers scrolling fast will scroll right past it."
+  },
+  {
+    question: "What is the Duration Timestamp Safe Zone in the bottom-right corner?",
+    answer: "YouTube overlays a solid black badge displaying the video duration (e.g. '14:28') in the bottom-right 20% of every thumbnail. Important text, human faces, or critical graphics placed in this corner become obscured and illegible. Our Safe-Zone toggle highlights this blindspot."
+  },
+  {
+    question: "Is ThumbnailTester AI really 100% private and free forever?",
+    answer: "Yes. All image processing, file handling, and preview rendering happens entirely inside your browser using HTML5 Canvas and Object URLs. Zero images or titles are sent to any remote server or stored in a database, making it 100% private and zero-cost to run."
+  }
+];
+---
+
+<section id="faq" class="py-16 md:py-24 bg-[#fafafa] dark:bg-[#0a0a0a] border-t border-[#ebebeb] dark:border-[#272727] transition-colors">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#171717] border border-[#ebebeb] dark:border-[#333333] text-xs font-semibold font-['Geist_Mono'] text-[#4d4d4d] dark:text-[#a1a1a1] mb-4">
+        <span>❓ FREQUENTLY ASKED QUESTIONS</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-1.28px] text-[#171717] dark:text-white font-['Geist'] mb-3">
+        Everything you need to know about YouTube thumbnails.
+      </h2>
+      <p class="text-sm sm:text-base text-[#4d4d4d] dark:text-[#a1a1a1] font-['Geist']">
+        Got questions about CTR, mobile feed behaviors, or privacy? We have answers.
+      </p>
+    </div>
+
+    <!-- FAQ Accordion List -->
+    <div class="space-y-4 font-['Geist']">
+      {faqs.map((faq, idx) => (
+        <details class="group bg-white dark:bg-[#121212] rounded-2xl border border-[#ebebeb] dark:border-[#272727] shadow-subtle-1 p-5 transition-all open:shadow-subtle-2">
+          <summary class="flex items-center justify-between font-semibold text-sm sm:text-base text-[#171717] dark:text-white cursor-pointer list-none select-none">
+            <span>{faq.question}</span>
+            <span class="ml-4 w-6 h-6 rounded-full bg-[#f5f5f5] dark:bg-[#222222] flex items-center justify-center text-[#888888] text-xs transition-transform group-open:rotate-180 group-open:bg-[#171717] dark:group-open:bg-white group-open:text-white dark:group-open:text-black shrink-0">
+              ▼
+            </span>
+          </summary>
+          <div class="mt-3 text-xs sm:text-sm text-[#4d4d4d] dark:text-[#a1a1a1] leading-relaxed border-t border-[#f5f5f5] dark:border-[#222222] pt-3">
+            {faq.answer}
+          </div>
+        </details>
+      ))}
+    </div>
+
+  </div>
+</section>

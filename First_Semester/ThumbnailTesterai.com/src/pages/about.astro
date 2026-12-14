@@ -1,0 +1,51 @@
+---
+// src/pages/about.astro
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="About Us | ThumbnailTester AI"
+  description="Learn about ThumbnailTester AI — the mission to give YouTube creators a 100% free, private, client-side thumbnail previewer and feed simulator."
+  canonicalUrl="https://thumbnailtesterai.com/about"
+>
+  <Navbar />
+  <main class="flex-1 py-16 md:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 font-['Geist']">
+    <div class="space-y-8">
+      <div>
+        <span class="text-xs font-mono text-[#0070f3] uppercase font-bold tracking-wider">About ThumbnailTester AI</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#171717] mt-2 mb-4">
+          Empowering YouTube creators with zero-barrier CTR testing.
+        </h1>
+        <p class="text-base sm:text-lg text-[#4d4d4d] leading-relaxed">
+          ThumbnailTester AI was built to solve a simple frustration: existing YouTube thumbnail preview tools were either locked behind aggressive $20–$80/month paywalls or plagued by outdated feed layouts that didn't reflect YouTube's modern UI.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
+        <div class="p-6 rounded-2xl bg-white border border-[#ebebeb] shadow-subtle-1">
+          <h2 class="text-lg font-semibold text-[#171717] mb-2">100% Client-Side Privacy</h2>
+          <p class="text-sm text-[#4d4d4d] leading-relaxed">
+            Every image you test is processed directly in your browser using HTML5 Canvas and Object URLs. No thumbnails, titles, or draft assets ever touch a remote cloud database.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-[#ebebeb] shadow-subtle-1">
+          <h2 class="text-lg font-semibold text-[#171717] mb-2">Modern 2025/2026 Feeds</h2>
+          <p class="text-sm text-[#4d4d4d] leading-relaxed">
+            YouTube's feed changes constantly. We incorporate modern elements like the integrated Shorts shelf, mobile truncation rules (50-char cutoff), and duration badge safe zones.
+          </p>
+        </div>
+      </div>
+
+      <div class="prose max-w-none text-[#4d4d4d] text-sm sm:text-base leading-relaxed space-y-4 pt-6 border-t border-[#ebebeb]">
+        <h2 class="text-xl font-bold text-[#171717]">Why Is It Free?</h2>
+        <p>
+          Because ThumbnailTester AI processes everything locally on the user's device, we have zero expensive GPU or database server hosting bills. The site is hosted on ultra-fast static CDN infrastructure, allowing us to offer it completely free to creators worldwide.
+        </p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

@@ -1,0 +1,128 @@
+---
+// src/layouts/Layout.astro
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+}
+
+const {
+  title = "YouTube Thumbnail Previewer & Tester Online | ThumbnailTester AI",
+  description = "Test your YouTube thumbnails and titles in a realistic 2025/2026 YouTube feed simulator. Free, client-side, with Shorts shelf, mobile truncation alert, A/B testing & contrast diagnostics.",
+  canonicalUrl = "https://thumbnailtesterai.com/",
+} = Astro.props;
+
+import "../styles/global.css";
+
+// Structured Data: WebApplication + FAQPage JSON-LD
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://thumbnailtesterai.com/#webapp",
+      "name": "ThumbnailTester AI",
+      "url": "https://thumbnailtesterai.com/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All (Web-based)",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "100% Client-Side YouTube Thumbnail Tester, Live Feed Simulator, and Title Truncation Optimizer."
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://thumbnailtesterai.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What are the exact YouTube thumbnail dimensions and specifications?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "YouTube recommends an image resolution of 1280 × 720 pixels with a minimum width of 640 pixels, 16:9 aspect ratio, under 2MB in file size, in JPG, PNG, or WebP format."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the 50-character title truncation warning crucial for CTR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Over 70% of YouTube views happen on mobile devices. The YouTube mobile app truncates video titles at approximately 50 characters with an ellipsis (...). Put your main curiosity hooks before character 50."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the 'Squint Test' for YouTube thumbnails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The squint test simulates fast scrolling or viewing from a distance by applying a slight blur to ensure the main focal point, contrast, and subject stand out immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is ThumbnailTester AI free and safe for unreleased thumbnails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, 100% free and client-side. All processing happens inside your browser using HTML5 Canvas. Zero files or titles are uploaded to external servers."
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Site Theme Initialization Script -->
+    <script is:inline>
+      const savedTheme = localStorage.getItem('tt_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+
+    <!-- Exact SEO Target Keywords -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content="youtube thumbnail previewer, test youtube thumbnail online, youtube thumbnail tester, ab test youtube thumbnail, youtube shorts shelf, thumbnail contrast checker, client-side thumbnail tester, youtube title truncation tester" />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="ThumbnailTester AI" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&auto=format&fit=crop&q=80" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalUrl} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&auto=format&fit=crop&q=80" />
+
+    <!-- Google Fonts: Geist, Geist Mono, Inter, Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <!-- Structured Data JSON-LD -->
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body class="bg-[#fafafa] dark:bg-[#0a0a0a] text-[#171717] dark:text-[#ededed] antialiased selection:bg-[#171717] selection:text-white dark:selection:bg-white dark:selection:text-black min-h-screen flex flex-col transition-colors duration-200">
+    <slot />
+  </body>
+</html>

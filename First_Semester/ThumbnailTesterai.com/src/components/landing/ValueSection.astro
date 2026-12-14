@@ -1,0 +1,137 @@
+---
+// src/components/landing/ValueSection.astro
+---
+
+<section class="relative py-20 md:py-28 overflow-hidden min-h-[70vh] flex items-center justify-center border-t border-neutral-800 transition-colors">
+  
+  <!-- DUAL VIDEO SEAMLESS PING-PONG ENGINE (ELIMINATES 100% OF BROWSER SEEK LAG & LOOP GLITCHES) -->
+  <video 
+    id="val-video-1"
+    autoplay 
+    muted 
+    playsinline 
+    preload="auto" 
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 select-none transition-opacity duration-300 opacity-100"
+  >
+    <source src="/value-bg.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <video 
+    id="val-video-2"
+    muted 
+    playsinline 
+    preload="auto" 
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 select-none transition-opacity duration-300 opacity-0"
+  >
+    <source src="/value-bg.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- SUBTLE VIGNETTE & CONTRAST OVERLAY (Ensures text & buttons pop clearly over video) -->
+  <div class="absolute inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-[1.5px] z-[1] pointer-events-none"></div>
+  <div class="absolute inset-0 bg-radial from-transparent via-black/20 to-black/90 z-[2] pointer-events-none"></div>
+
+  <div class="relative max-w-[850px] mx-auto px-4 sm:px-6 lg:px-8 text-center font-['Geist'] z-10">
+    
+    <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 drop-shadow-md">
+      Test how your viewers<br />will see your<br /><span class="text-white underline decoration-white/50 underline-offset-8">Thumbnail & Title</span>
+    </h2>
+
+    <p class="text-sm sm:text-base text-neutral-200 leading-relaxed max-w-2xl mx-auto mb-8 drop-shadow-sm">
+      ThumbnailTester AI is designed to help you see how your YouTube video titles and thumbnails look compared to other videos in the current YouTube feed and layout. This helps you understand how recognizable your content is among competitors.
+      <br /><br />
+      First impressions are important and can make the difference because if someone watches your video or not regardless of how good your video is, ThumbnailTester AI gives you the feedback to help you improve your thumbnail and title choices to immediately grab your audience's attention.
+    </p>
+
+    <a 
+      href="/test" 
+      class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold text-black bg-white hover:bg-neutral-200 shadow-xl hover:shadow-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
+    >
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+      Try Free
+    </a>
+
+  </div>
+</section>
+
+<script>
+  // SEAMLESS PING-PONG LOOP ENGINE (NO BROWSER SEEK PAUSE / NO CUT FRAMES)
+  const v1 = document.getElementById('val-video-1') as HTMLVideoElement;
+  const v2 = document.getElementById('val-video-2') as HTMLVideoElement;
+
+  if (v1 && v2) {
+    v1.muted = true;
+    v2.muted = true;
+
+    let active = v1;
+    let standby = v2;
+    let isTransitioning = false;
+    const crossfadeLead = 0.25; // 250ms seamless pre-roll buffer before end
+
+    const startActive = () => {
+      active.play().catch(() => {
+        const unlock = () => {
+          v1.play();
+          v2.play().then(() => v2.pause());
+          window.removeEventListener('click', unlock);
+          window.removeEventListener('touchstart', unlock);
+        };
+        window.addEventListener('click', unlock, { once: true });
+        window.addEventListener('touchstart', unlock, { once: true });
+      });
+    };
+
+    function checkLoopProgress(vid: HTMLVideoElement) {
+      if (vid !== active || isTransitioning || !vid.duration) return;
+      const remaining = vid.duration - vid.currentTime;
+
+      if (remaining <= crossfadeLead) {
+        isTransitioning = true;
+        standby.currentTime = 0;
+        
+        standby.play().then(() => {
+          // Seamless crossfade
+          standby.classList.remove('opacity-0');
+          standby.classList.add('opacity-100');
+          active.classList.remove('opacity-100');
+          active.classList.add('opacity-0');
+
+          // Swap active/standby pointers
+          const temp = active;
+          active = standby;
+          standby = temp;
+
+          setTimeout(() => {
+            isTransitioning = false;
+            standby.pause();
+            standby.currentTime = 0;
+          }, 300);
+        }).catch(() => {
+          isTransitioning = false;
+        });
+      }
+    }
+
+    v1.addEventListener('timeupdate', () => checkLoopProgress(v1));
+    v2.addEventListener('timeupdate', () => checkLoopProgress(v2));
+
+    // Safety fallback on ended event
+    v1.addEventListener('ended', () => {
+      v1.currentTime = 0;
+      v1.play();
+    });
+    v2.addEventListener('ended', () => {
+      v2.currentTime = 0;
+      v2.play();
+    });
+
+    if (v1.readyState >= 2) {
+      startActive();
+    } else {
+      v1.addEventListener('loadeddata', startActive, { once: true });
+    }
+  }
+</script>

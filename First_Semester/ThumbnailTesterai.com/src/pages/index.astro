@@ -1,0 +1,26 @@
+---
+// src/pages/index.astro
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import LandingHero from '../components/landing/LandingHero.astro';
+import HowItWorks from '../components/landing/HowItWorks.astro';
+import ValueSection from '../components/landing/ValueSection.astro';
+import CtaBanner from '../components/landing/CtaBanner.astro';
+import FAQSection from '../components/FAQSection.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="ThumbnailTester AI - Preview YouTube Thumbnails Live on YouTube"
+  description="Test and preview your YouTube thumbnails and titles in a realistic 2025/2026 YouTube feed simulator. 100% free & client-side."
+>
+  <Navbar />
+  <main class="flex-1">
+    <LandingHero />
+    <HowItWorks />
+    <ValueSection />
+    <CtaBanner />
+    <FAQSection />
+  </main>
+  <Footer />
+</Layout>

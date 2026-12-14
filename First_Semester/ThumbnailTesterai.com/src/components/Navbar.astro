@@ -1,0 +1,84 @@
+---
+// src/components/Navbar.astro
+---
+
+<header class="sticky top-0 z-50 w-full border-b border-[#e5e5e5] dark:border-[#222222] bg-white/90 dark:bg-[#000000]/90 backdrop-blur-md transition-colors">
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo with user's uploaded icon -->
+    <a href="/" class="flex items-center gap-3 group">
+      <img src="/logo.jpg" alt="ThumbnailTester AI Logo" class="w-8 h-8 rounded-lg object-cover shadow-sm transition-transform group-hover:scale-105 border border-black/10 dark:border-white/20" />
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-base tracking-tight text-black dark:text-white font-['Geist']">ThumbnailTester<span class="text-neutral-500 dark:text-neutral-400">AI</span></span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium font-['Geist_Mono'] bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+            100% Free
+          </span>
+        </div>
+        <span class="text-[11px] text-[#737373] dark:text-[#a3a3a3] font-['Geist_Mono'] -mt-0.5 hidden sm:block">Zero Server Uploads • Client-Side</span>
+      </div>
+    </a>
+
+    <!-- Navigation Links -->
+    <nav class="hidden md:flex items-center gap-1 font-['Geist'] text-sm">
+      <a href="/test" class="px-3.5 py-1.5 rounded-full text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-medium">
+        Live Tester
+      </a>
+      <a href="/test?view=desktop" class="px-3.5 py-1.5 rounded-full text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-medium">
+        Feed Views
+      </a>
+      <a href="/test?view=desktop" class="px-3.5 py-1.5 rounded-full text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-medium">
+        CTR Diagnostics
+      </a>
+      <a href="/test?view=comparison" class="px-3.5 py-1.5 rounded-full text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-medium">
+        A/B Arena
+      </a>
+      <a href="/#faq" class="px-3.5 py-1.5 rounded-full text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors font-medium">
+        FAQ
+      </a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2 sm:gap-3 font-['Geist']">
+      <!-- Global Site Theme Toggle Button -->
+      <button id="site-theme-toggle" type="button" aria-label="Toggle site theme" class="p-2 rounded-full text-black dark:text-white bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 transition-all cursor-pointer">
+        <!-- Moon Icon (Visible in light mode) -->
+        <svg class="w-4 h-4 block dark:hidden text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+        <!-- Sun Icon (Visible in dark mode) -->
+        <svg class="w-4 h-4 hidden dark:block text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </button>
+
+      <!-- Load Demo Button -->
+      <button id="quick-demo-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-black dark:text-white bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 rounded-full border border-neutral-200 dark:border-neutral-800 transition-all hover:scale-[1.02] cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-neutral-800 dark:text-neutral-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Load Demo
+      </button>
+
+      <!-- Test Free Button (Monochrome Black & White) -->
+      <a href="/test" class="inline-flex items-center justify-center px-4.5 py-2 text-xs sm:text-sm font-semibold text-white dark:text-black bg-black dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-full shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98]">
+        Test Free
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Global Theme Switcher
+  const siteThemeBtn = document.getElementById('site-theme-toggle');
+  siteThemeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('tt_theme', isDark ? 'dark' : 'light');
+  });
+
+  // Load Demo Button Handler
+  const quickDemoBtn = document.getElementById('quick-demo-btn');
+  quickDemoBtn?.addEventListener('click', () => {
+    sessionStorage.setItem('tt_load_demo', 'true');
+    window.location.href = '/test';
+  });
+</script>

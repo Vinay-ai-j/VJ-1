@@ -1,0 +1,66 @@
+/* In-Page Element Picker Overlay */
+#ui-extract-picker-overlay {
+  position: fixed !important;
+  pointer-events: none !important;
+  z-index: 2147483640 !important;
+  border: 2px solid #3b82f6 !important;
+  background: rgba(59, 130, 246, 0.15) !important;
+  border-radius: 4px !important;
+  transition: all 0.08s ease-out !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+}
+
+#ui-extract-picker-badge {
+  position: absolute !important;
+  top: -26px !important;
+  left: -2px !important;
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 3px 8px !important;
+  border-radius: 4px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+#ui-extract-picker-toolbar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  padding: 10px 18px !important;
+  border-radius: 9999px !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+  z-index: 2147483645 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  cursor: default !important;
+}
+
+#ui-extract-picker-toolbar button {
+  background: #334155 !important;
+  color: #f8fafc !important;
+  border: none !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  transition: background 0.15s ease !important;
+}
+
+#ui-extract-picker-toolbar button:hover {
+  background: #475569 !important;
+}

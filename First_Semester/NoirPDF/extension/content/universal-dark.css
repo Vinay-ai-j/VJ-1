@@ -1,0 +1,27 @@
+/* NoirPDF — universal document dark mode (static rules).
+ * The whole-page filter + --noir-counter variable are injected by content.js (#noir-dark-style). */
+
+/* Counter-invert media & standalone SVG figures so photos / video / charts keep natural colours */
+html.noir-dark-theme.noir-smart-images :is(img, video, picture, canvas:not(.kix-canvas-tile-content), [style*="background-image"], svg[data-noir-figure="1"], figure svg) {
+  filter: var(--noir-counter, invert(100%) hue-rotate(-180deg)) !important;
+}
+/* never counter twice when media is nested inside media */
+html.noir-dark-theme.noir-smart-images :is(img, video, picture, canvas, [style*="background-image"], svg[data-noir-figure="1"], figure svg) :is(img, video, picture, canvas, [style*="background-image"], svg[data-noir-figure="1"], figure svg) {
+  filter: none !important;
+}
+
+/* Google Docs: page text lives in canvas tiles — keep them inverted (white text on black) */
+html.noir-dark-theme .kix-canvas-tile-content {
+  filter: none !important;
+}
+html.noir-dark-theme .docs-gm { background-color: #f1f3f4 !important; }
+
+/* Code blocks invert cleanly */
+html.noir-dark-theme pre,
+html.noir-dark-theme code {
+  background-color: #f7f7f8 !important;
+}
+
+/* Calm selection + scrollbars */
+html.noir-dark-theme ::selection { background: rgba(56, 189, 248, 0.45); color: #000; }
+html.noir-dark-theme { color-scheme: light; }

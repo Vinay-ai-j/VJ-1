@@ -1,0 +1,222 @@
+---
+// src/components/landing/LandingHero.astro
+---
+
+<section class="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden min-h-[88vh] flex items-center justify-center">
+  
+  <!-- DUAL VIDEO SEAMLESS PING-PONG ENGINE (ELIMINATES BROWSER SEEK PAUSE & CUT FRAMES) -->
+  <video 
+    id="hero-bg-video-1"
+    autoplay 
+    muted 
+    playsinline 
+    preload="auto" 
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 select-none transition-opacity duration-300 opacity-100"
+  >
+    <source src="/hero-bg.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <video 
+    id="hero-bg-video-2"
+    muted 
+    playsinline 
+    preload="auto" 
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0 select-none transition-opacity duration-300 opacity-0"
+  >
+    <source src="/hero-bg.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- SUBTLE VIGNETTE & CONTRAST OVERLAY (Ensures text & buttons pop clearly over video) -->
+  <div class="absolute inset-0 bg-black/50 dark:bg-black/65 backdrop-blur-[1.5px] z-[1] pointer-events-none"></div>
+  <div class="absolute inset-0 bg-radial from-transparent via-black/20 to-black/80 z-[2] pointer-events-none"></div>
+
+  <div class="relative max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
+    
+    <!-- Clean Headline (High-Contrast White on Video) -->
+    <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-1.5px] leading-[1.1] text-white font-['Geist'] mb-4 drop-shadow-md">
+      Preview your Thumbnails<br />live on YouTube
+    </h1>
+
+    <!-- Direct & Clean Subheadline -->
+    <p class="text-sm sm:text-base md:text-lg text-neutral-200 max-w-2xl mx-auto leading-relaxed mb-10 font-['Geist'] drop-shadow-sm">
+      Test and preview your video thumbnail and title inside YouTube in real time. Ensure your content stands out and attracts viewers with our easy-to-use and customizable tool. Optimize your click-through rates and drive more traffic to your videos with Thumbnail Preview.
+    </p>
+
+    <!-- BIG CENTERED DRAG & DROP BOX (Frosted Glassmorphism Card over Video) -->
+    <div class="max-w-2xl mx-auto">
+      <div 
+        id="landing-dropzone" 
+        class="group relative bg-black/60 dark:bg-black/75 backdrop-blur-xl border-2 border-dashed border-white/30 hover:border-white rounded-3xl p-8 sm:p-12 shadow-2xl hover:shadow-subtle-3 transition-all cursor-pointer text-center"
+      >
+        <!-- Center Upload Graphic Icon -->
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+
+        <h3 class="text-base sm:text-lg font-semibold text-white font-['Geist'] mb-1">
+          Click below or drag & drop thumbnails to start
+        </h3>
+        <p class="text-xs text-neutral-300 mb-6 font-['Geist']">
+          Supports 16:9 JPG, PNG, WebP • 100% Client-Side Private
+        </p>
+
+        <!-- Two Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 font-['Geist']" onclick="event.stopPropagation()">
+          <!-- Upload Button -->
+          <button 
+            id="landing-upload-btn" 
+            type="button" 
+            class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold text-black bg-white hover:bg-neutral-200 shadow-lg hover:shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            + Upload
+          </button>
+
+          <!-- Try An Example Button -->
+          <button 
+            id="landing-demo-btn" 
+            type="button" 
+            class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/30 shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer backdrop-blur-md"
+          >
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Try an example
+          </button>
+        </div>
+
+        <!-- Hidden input for file upload -->
+        <input type="file" id="landing-file-input" accept="image/*" class="hidden" />
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const dropzone = document.getElementById('landing-dropzone');
+  const uploadBtn = document.getElementById('landing-upload-btn');
+  const demoBtn = document.getElementById('landing-demo-btn');
+  const fileInput = document.getElementById('landing-file-input') as HTMLInputElement;
+
+  // SEAMLESS HERO PING-PONG LOOP ENGINE
+  const hv1 = document.getElementById('hero-bg-video-1') as HTMLVideoElement;
+  const hv2 = document.getElementById('hero-bg-video-2') as HTMLVideoElement;
+
+  if (hv1 && hv2) {
+    hv1.muted = true;
+    hv2.muted = true;
+
+    let activeHero = hv1;
+    let standbyHero = hv2;
+    let isTransitioningHero = false;
+    const crossfadeLead = 0.25;
+
+    const startHero = () => {
+      activeHero.play().catch(() => {
+        const unlock = () => {
+          hv1.play();
+          hv2.play().then(() => hv2.pause());
+          window.removeEventListener('click', unlock);
+          window.removeEventListener('touchstart', unlock);
+        };
+        window.addEventListener('click', unlock, { once: true });
+        window.addEventListener('touchstart', unlock, { once: true });
+      });
+    };
+
+    function checkHeroLoop(vid: HTMLVideoElement) {
+      if (vid !== activeHero || isTransitioningHero || !vid.duration) return;
+      const remaining = vid.duration - vid.currentTime;
+
+      if (remaining <= crossfadeLead) {
+        isTransitioningHero = true;
+        standbyHero.currentTime = 0;
+        
+        standbyHero.play().then(() => {
+          standbyHero.classList.remove('opacity-0');
+          standbyHero.classList.add('opacity-100');
+          activeHero.classList.remove('opacity-100');
+          activeHero.classList.add('opacity-0');
+
+          const temp = activeHero;
+          activeHero = standbyHero;
+          standbyHero = temp;
+
+          setTimeout(() => {
+            isTransitioningHero = false;
+            standbyHero.pause();
+            standbyHero.currentTime = 0;
+          }, 300);
+        }).catch(() => {
+          isTransitioningHero = false;
+        });
+      }
+    }
+
+    hv1.addEventListener('timeupdate', () => checkHeroLoop(hv1));
+    hv2.addEventListener('timeupdate', () => checkHeroLoop(hv2));
+
+    hv1.addEventListener('ended', () => { hv1.currentTime = 0; hv1.play(); });
+    hv2.addEventListener('ended', () => { hv2.currentTime = 0; hv2.play(); });
+
+    if (hv1.readyState >= 2) {
+      startHero();
+    } else {
+      hv1.addEventListener('loadeddata', startHero, { once: true });
+    }
+  }
+
+  function openStudioWithImage(file: File) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      sessionStorage.setItem('tt_user_thumb', dataUrl);
+      window.location.href = '/test';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openStudioDemo() {
+    sessionStorage.setItem('tt_load_demo', 'true');
+    window.location.href = '/test';
+  }
+
+  dropzone?.addEventListener('click', () => fileInput?.click());
+  uploadBtn?.addEventListener('click', () => fileInput?.click());
+  demoBtn?.addEventListener('click', openStudioDemo);
+
+  fileInput?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file) openStudioWithImage(file);
+  });
+
+  // Drag & drop handlers
+  ['dragenter', 'dragover'].forEach(name => {
+    dropzone?.addEventListener(name, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-white', 'scale-[1.01]');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(name => {
+    dropzone?.addEventListener(name, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-white', 'scale-[1.01]');
+    });
+  });
+
+  dropzone?.addEventListener('drop', (e) => {
+    const file = (e as DragEvent).dataTransfer?.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      openStudioWithImage(file);
+    }
+  });
+</script>

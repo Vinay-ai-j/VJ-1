@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NoirPDF Reader</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body data-theme="oled">
+
+  <!-- ───────────── Floating Glass Top HUD Toolbar ───────────── -->
+  <header class="hud fx-spotlight" id="hud-toolbar" aria-label="Reader controls">
+    <div class="hud-group hud-left">
+      <button class="hud-btn" id="btn-sidebar-toggle" type="button" title="Toggle Pages and Outline" aria-label="Toggle sidebar" aria-expanded="false">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.25" y="3" width="13.5" height="12" rx="2" /><path d="M6.75 3v12" /></svg>
+      </button>
+      <div class="hud-brand" title="NoirPDF Reader">
+        <img src="../assets/icons/icon.svg" alt="" width="20" height="20">
+        <span class="hud-doc-title" id="doc-title">NoirPDF Reader</span>
+      </div>
+      <button class="hud-btn hud-btn-label" id="btn-open-file" type="button" title="Open another local PDF">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.3l1.4 1.5H14a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13z" /></svg>
+        <span>Open</span>
+      </button>
+    </div>
+
+    <div class="hud-group hud-center">
+      <div class="hud-seg" aria-label="Page navigation">
+        <button class="hud-btn" id="btn-prev-page" type="button" title="Previous page (P)" aria-label="Previous page">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11 4.5-4.5 4.5 4.5 4.5" /></svg>
+        </button>
+        <div class="page-jump">
+          <input id="page-input" type="text" inputmode="numeric" value="1" aria-label="Current page">
+          <span class="page-slash">/</span>
+          <span class="page-total" id="page-count">0</span>
+        </div>
+        <button class="hud-btn" id="btn-next-page" type="button" title="Next page (N)" aria-label="Next page">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4.5 4.5 4.5L7 13.5" /></svg>
+        </button>
+      </div>
+
+      <span class="hud-sep" aria-hidden="true"></span>
+
+      <div class="hud-seg" aria-label="Zoom controls">
+        <button class="hud-btn" id="btn-zoom-out" type="button" title="Zoom out (-)" aria-label="Zoom out">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 9h9" /></svg>
+        </button>
+        <span class="zoom-readout" id="zoom-value">100%</span>
+        <button class="hud-btn" id="btn-zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 4.5v9M4.5 9h9" /></svg>
+        </button>
+        <button class="hud-btn hud-btn-chip" id="btn-fit-width" type="button" title="Fit width (F)">Fit W</button>
+        <button class="hud-btn hud-btn-chip" id="btn-fit-page" type="button" title="Fit page">Fit P</button>
+      </div>
+    </div>
+
+    <div class="hud-group hud-right">
+      <button class="hud-btn" id="btn-search-toggle" type="button" title="Find in document (Ctrl+F)" aria-label="Search document">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="4.75" /><path d="m11.6 11.6 3.6 3.6" /></svg>
+      </button>
+      <button class="hud-btn" id="btn-ruler-toggle" type="button" title="Focus reading ruler (Alt+R)" aria-label="Toggle focus reading ruler" aria-pressed="false">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5h13M2.5 12.5h13" /><rect x="3" y="7.5" width="12" height="3" rx="1" /></svg>
+      </button>
+      <button class="hud-btn" id="btn-compare-toggle" type="button" title="Compare original white PDF (Space)" aria-label="Compare original PDF" aria-pressed="false">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="M9 3v12" /><path d="M9 3a6 6 0 0 0 0 12z" fill="currentColor" stroke="none" /></svg>
+      </button>
+      <button class="hud-btn hud-btn-theme" id="btn-theme-toggle" type="button" title="Theme and fine-tune" aria-label="Theme and adjustments" aria-expanded="false" aria-controls="theme-popover">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span>Theme</span>
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 7 4 4 4-4" /></svg>
+      </button>
+      <button class="hud-cta fx-btn" id="btn-export-pdf" type="button" title="Save permanently darkened PDF offline">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v8.5" /><path d="m5.5 8.5 3.5 3.5 3.5-3.5" /><path d="M3.5 14.5h11" /></svg>
+        <span>Export Dark PDF</span>
+      </button>
+    </div>
+    <div class="hud-scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <!-- ───────────── Theme & Fine-Tune Popover ───────────── -->
+  <aside class="popover fx-spotlight" id="theme-popover" hidden aria-label="Theme and fine-tune adjustments">
+    <div class="pop-head">
+      <span class="pop-label">Reading theme</span>
+    </div>
+    <div class="pop-swatches" role="radiogroup" aria-label="Viewer theme">
+      <button class="pop-sw" type="button" data-theme-btn="oled" style="--bg:#000000;--fg:#F4F4F5;--ac:#10B981">
+        <span class="sw-dot"></span><span>OLED</span>
+      </button>
+      <button class="pop-sw" type="button" data-theme-btn="obsidian" style="--bg:#0D0E12;--fg:#E4E4E7;--ac:#60A5FA">
+        <span class="sw-dot"></span><span>Obsidian</span>
+      </button>
+      <button class="pop-sw" type="button" data-theme-btn="slate" style="--bg:#0F172A;--fg:#E2E8F0;--ac:#38BDF8">
+        <span class="sw-dot"></span><span>Slate</span>
+      </button>
+      <button class="pop-sw" type="button" data-theme-btn="amber" style="--bg:#14100C;--fg:#FDE68A;--ac:#F59E0B">
+        <span class="sw-dot"></span><span>Amber</span>
+      </button>
+      <button class="pop-sw" type="button" data-theme-btn="contrast" style="--bg:#000000;--fg:#FFFFFF;--ac:#FACC15">
+        <span class="sw-dot"></span><span>Hi-Con</span>
+      </button>
+    </div>
+
+    <label class="pop-row" for="viewer-smart-images">
+      <span class="pop-row-copy">
+        <strong>Smart Image Preservation</strong>
+        <small>Keep photos and charts in natural color</small>
+      </span>
+      <span class="switch"><input type="checkbox" id="viewer-smart-images" checked><span class="switch-ui"></span></span>
+    </label>
+
+    <div class="pop-sliders">
+      <div class="pop-slider">
+        <div class="pop-slider-top"><label for="viewer-brightness">Brightness</label><output id="viewer-brightness-val">100%</output></div>
+        <input type="range" id="viewer-brightness" min="70" max="120" step="1" value="100">
+      </div>
+      <div class="pop-slider">
+        <div class="pop-slider-top"><label for="viewer-contrast">Contrast</label><output id="viewer-contrast-val">100%</output></div>
+        <input type="range" id="viewer-contrast" min="80" max="130" step="1" value="100">
+      </div>
+      <div class="pop-slider pop-slider-warm">
+        <div class="pop-slider-top"><label for="viewer-warmth">Blue-light warmth</label><output id="viewer-warmth-val">0%</output></div>
+        <input type="range" id="viewer-warmth" min="0" max="100" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="pop-foot">
+      <span class="pop-hint">Ruler height: <code>[</code> / <code>]</code></span>
+      <button class="btn-reset" id="btn-viewer-reset" type="button">Reset defaults</button>
+    </div>
+  </aside>
+
+  <!-- ───────────── Floating Search Pill ───────────── -->
+  <div class="search-pill" id="search-bar" hidden role="search" aria-label="Search in PDF">
+    <svg class="search-ico" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="4.75" /><path d="m11.6 11.6 3.6 3.6" /></svg>
+    <input id="search-input" type="search" placeholder="Find in document..." autocomplete="off" spellcheck="false" aria-label="Search text">
+    <span class="search-count" id="search-count">0 / 0</span>
+    <button class="hud-btn" id="btn-search-prev" type="button" title="Previous match" aria-label="Previous match">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 11 4-4 4 4" /></svg>
+    </button>
+    <button class="hud-btn" id="btn-search-next" type="button" title="Next match" aria-label="Next match">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 7 4 4 4-4" /></svg>
+    </button>
+    <button class="hud-btn" id="btn-search-close" type="button" title="Close search (Esc)" aria-label="Close search">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m5 5 8 8M13 5l-8 8" /></svg>
+    </button>
+  </div>
+
+  <!-- ───────────── Error Banner ───────────── -->
+  <div class="err-banner" id="error-banner" role="alert" hidden>
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2 16 14.5a.9.9 0 0 1-.8 1.3H2.8A.9.9 0 0 1 2 14.5z" /><path d="M9 7v3.6M9 13h.01" /></svg>
+    <span id="error-message">Unable to load this PDF.</span>
+    <button class="err-close" id="btn-error-dismiss" type="button" aria-label="Dismiss error">Dismiss</button>
+  </div>
+
+  <!-- ───────────── Workspace Shell (Sidebar + Stage) ───────────── -->
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar" aria-label="Document navigation">
+      <div class="sidebar-tabs" role="tablist">
+        <button class="sidebar-tab is-active" type="button" role="tab" data-sidebar-tab="thumbnails" aria-selected="true">Pages</button>
+        <button class="sidebar-tab" type="button" role="tab" data-sidebar-tab="outline" aria-selected="false">Outline</button>
+      </div>
+      <div class="sidebar-body">
+        <div class="sidebar-pane is-active" id="thumbnails-container"></div>
+        <div class="sidebar-pane" id="outline-container"></div>
+      </div>
+    </aside>
+
+    <main class="stage" id="viewer-scroll" tabindex="-1">
+      <div class="pages" id="pages-container"></div>
+    </main>
+  </div>
+
+  <!-- ───────────── Full-Bleed Nocturnal Dropzone Stage ───────────── -->
+  <section class="dropzone" id="dropzone" aria-label="Open a PDF">
+    <canvas class="drop-fx-canvas" id="dropzone-fx" aria-hidden="true"></canvas>
+
+    <header class="drop-masthead">
+      <div class="drop-brand">
+        <img src="../assets/icons/icon.svg" alt="NoirPDF" width="24" height="24">
+        <span>Noir<b>PDF</b></span>
+      </div>
+    </header>
+
+    <div class="drop-stage">
+      <h1 class="drop-title">Read any PDF in pure black.</h1>
+      <p class="drop-sub">Zero-glare dark reading with natural image preservation, focus ruler, and offline export.</p>
+
+      <div class="drop-well fx-spotlight" id="drop-well">
+        <div class="drop-beam" aria-hidden="true"></div>
+        <div class="drop-well-body">
+          <div class="drop-well-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 16V6" /><path d="m8 10 4-4 4 4" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+          </div>
+          <div class="drop-well-text">
+            <strong>Drop a PDF anywhere on this window</strong>
+            <span>Processed locally in browser memory with zero uploads</span>
+          </div>
+        </div>
+        <div class="drop-actions">
+          <button class="btn-primary fx-btn" id="btn-browse-file" type="button">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.3l1.4 1.5H14a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13z" /></svg>
+            <span>Choose local PDF</span>
+          </button>
+          <button class="btn-inline" id="btn-load-sample" type="button">or load the sample document</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="fx-motion-toggle" id="btn-fx-motion" type="button">Pause ambient</button>
+    <input id="file-input" type="file" accept=".pdf,application/pdf" hidden>
+  </section>
+
+  <!-- ───────────── Full-Window Drag Overlay ───────────── -->
+  <div class="drag-overlay" id="drag-overlay" hidden aria-hidden="true">
+    <div class="drag-frame">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V8" /><path d="m10.5 13.5 5.5-5.5 5.5 5.5" /><path d="M5 21v3a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-3" /></svg>
+      <strong>Drop PDF to open in NoirPDF</strong>
+      <span>Processed locally in browser memory</span>
+    </div>
+  </div>
+
+  <!-- ───────────── Focus Reading Ruler ───────────── -->
+  <div class="reading-ruler" id="reading-ruler" aria-hidden="true"></div>
+
+  <!-- ───────────── Export Progress Modal ───────────── -->
+  <div class="modal-backdrop" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <img src="../assets/icons/icon.svg" alt="" width="24" height="24">
+        <div>
+          <h2 id="export-modal-title">Exporting Dark PDF</h2>
+          <p id="export-progress-text">Preparing pages...</p>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="export-progress-fill" style="width:0%"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-note">Rendered locally with zero cloud uploads</span>
+        <button class="btn-secondary btn-sm" id="btn-export-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── Toasts ───────────── -->
+  <div class="toast-stack" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="viewer.js"></script>
+  <script type="module" src="../shared/fx.js"></script>
+</body>
+</html>

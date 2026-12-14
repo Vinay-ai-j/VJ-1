@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=364">
+  <meta name="color-scheme" content="dark">
+  <title>NoirPDF</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/icon.svg">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="is-loading" data-theme="oled">
+  <div class="app" id="app">
+
+    <!-- ───────────── Header ───────────── -->
+    <header class="hdr">
+      <div class="brand">
+        <img class="brand-mark" src="../assets/icons/icon.svg" alt="" width="20" height="20">
+        <span class="brand-word">Noir<b>PDF</b></span>
+      </div>
+      <button class="icon-btn" id="btn-reader-icon" type="button" title="Open NoirPDF Reader" aria-label="Open NoirPDF Reader">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7" /><path d="M13.5 2.5 7.5 8.5" /><path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" /></svg>
+      </button>
+    </header>
+
+    <main class="scroll" id="scroll">
+
+      <!-- ───────────── Hero Power Instrument ───────────── -->
+      <section class="hero fx-spotlight" id="hero" aria-live="polite">
+        <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
+        <div class="hero-beam" aria-hidden="true"></div>
+        <div class="hero-text">
+          <div class="hero-meta">
+            <span class="ctx-badge" id="ctx-badge">PDF</span>
+            <span class="ctx-sep" aria-hidden="true">/</span>
+            <span class="ctx-host" id="ctx-host" title="">Active tab</span>
+          </div>
+          <h1 class="hero-title" id="status-title">Pure Black Active</h1>
+          <p class="hero-sub" id="status-sub">Zero-glare dark mode on this device</p>
+        </div>
+        <button class="orb" id="power-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle dark mode for this tab" title="Toggle dark mode (Alt+Shift+D)">
+          <span class="orb-track"><span class="orb-knob">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v5.2" /><path d="M4.6 4.2a5 5 0 1 0 6.8 0" /></svg>
+          </span></span>
+        </button>
+      </section>
+
+      <!-- ───────────── Contextual Action Strips ───────────── -->
+      <button class="banner banner-reader fx-spotlight fx-btn" id="banner-web-pdf" type="button" hidden>
+        <span class="banner-ico">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.2 1.2 0 0 0-1.2-1.2H2.5z" /><path d="M13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.2 1.2 0 0 1 1.2-1.2h4.3z" /></svg>
+        </span>
+        <span class="banner-copy">
+          <strong>Open in NoirPDF Reader</strong>
+          <small>Smart images, search, and offline export</small>
+        </span>
+        <svg class="banner-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+      </button>
+
+      <div class="banner banner-amber" id="banner-file" role="note" hidden>
+        <span class="banner-ico">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 14.5 13a.8.8 0 0 1-.7 1.2H2.2a.8.8 0 0 1-.7-1.2z" /><path d="M8 6.2v3.3" /><path d="M8 11.8h.01" /></svg>
+        </span>
+        <span class="banner-copy">
+          <strong>Local file access is off</strong>
+          <small>Chrome blocks extensions on <code>file://</code> PDFs until you allow it.</small>
+          <span class="banner-actions">
+            <button class="btn-amber" id="btn-enable-file" type="button">Enable local file access</button>
+            <button class="btn-link" id="btn-drop-reader" type="button">Drop file in Reader</button>
+          </span>
+        </span>
+      </div>
+
+      <div class="banner banner-muted" id="banner-restricted" role="note" hidden>
+        <span class="banner-ico">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>
+        </span>
+        <span class="banner-copy">
+          <strong>Protected browser page</strong>
+          <small>Extensions cannot restyle system tabs. Read any PDF inside NoirPDF Reader instead.</small>
+          <span class="banner-actions">
+            <button class="btn-ghost" id="btn-restricted-reader" type="button">Launch Reader</button>
+          </span>
+        </span>
+      </div>
+
+      <!-- ───────────── Theme Optical Rail ───────────── -->
+      <section class="section-block">
+        <div class="section-head">
+          <span class="section-title">Theme</span>
+          <span class="section-value" id="theme-name">Pure Black</span>
+        </div>
+        <div class="swatches fx-spotlight" role="radiogroup" aria-label="Reading theme">
+          <button class="swatch" type="button" role="radio" data-theme="oled" style="--sw-bg:#000000;--sw-fg:#F4F4F5;--sw-ac:#10B981" aria-label="Pure Black">
+            <span class="sw-page"><i></i><i></i><i></i><em></em></span><span class="sw-name">Pure Black</span>
+          </button>
+          <button class="swatch" type="button" role="radio" data-theme="obsidian" style="--sw-bg:#0D0E12;--sw-fg:#E4E4E7;--sw-ac:#60A5FA" aria-label="Obsidian">
+            <span class="sw-page"><i></i><i></i><i></i><em></em></span><span class="sw-name">Obsidian</span>
+          </button>
+          <button class="swatch" type="button" role="radio" data-theme="slate" style="--sw-bg:#0F172A;--sw-fg:#E2E8F0;--sw-ac:#38BDF8" aria-label="Slate">
+            <span class="sw-page"><i></i><i></i><i></i><em></em></span><span class="sw-name">Slate</span>
+          </button>
+          <button class="swatch" type="button" role="radio" data-theme="amber" style="--sw-bg:#14100C;--sw-fg:#FDE68A;--sw-ac:#F59E0B" aria-label="Amber">
+            <span class="sw-page"><i></i><i></i><i></i><em></em></span><span class="sw-name">Amber</span>
+          </button>
+          <button class="swatch" type="button" role="radio" data-theme="contrast" style="--sw-bg:#000000;--sw-fg:#FFFFFF;--sw-ac:#FACC15" aria-label="High contrast">
+            <span class="sw-page"><i></i><i></i><i></i><em></em></span><span class="sw-name">Hi-Con</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ───────────── Optical Controls (Flush Hairline List) ───────────── -->
+      <section class="controls-list">
+        <label class="row" for="opt-smart-images">
+          <span class="row-ico">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" /><circle cx="5.8" cy="6.2" r="1.2" /><path d="m2.5 12 3.6-3.4 2.4 2.2 2-1.8 3 2.8" /></svg>
+          </span>
+          <span class="row-copy">
+            <span class="row-title">Smart Image Preservation</span>
+            <span class="row-sub">Keep photos and diagrams natural</span>
+          </span>
+          <span class="switch"><input type="checkbox" id="opt-smart-images" role="switch"><span class="switch-ui"></span></span>
+        </label>
+
+        <div class="drawer" id="drawer">
+          <button class="drawer-head" id="drawer-toggle" type="button" aria-expanded="false" aria-controls="drawer-body">
+            <span class="row-ico">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6" /><circle cx="10" cy="4.5" r="1.5" /><circle cx="6" cy="11.5" r="1.5" /></svg>
+            </span>
+            <span class="row-title">Fine-Tune Engine</span>
+            <span class="drawer-dirty" id="drawer-dirty" hidden>Tuned</span>
+            <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          </button>
+          <div class="drawer-body" id="drawer-body">
+            <div class="drawer-inner">
+              <div class="slider">
+                <div class="slider-top"><label for="rng-brightness">Brightness</label><output id="val-brightness">100%</output></div>
+                <input type="range" id="rng-brightness" min="70" max="120" step="1" value="100">
+              </div>
+              <div class="slider">
+                <div class="slider-top"><label for="rng-contrast">Contrast</label><output id="val-contrast">100%</output></div>
+                <input type="range" id="rng-contrast" min="80" max="130" step="1" value="100">
+              </div>
+              <div class="slider slider-warm">
+                <div class="slider-top"><label for="rng-warmth">Blue-light warmth</label><output id="val-warmth">0%</output></div>
+                <input type="range" id="rng-warmth" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="drawer-foot">
+                <span class="hint">Applies live to this tab and Reader</span>
+                <button class="btn-mini" id="btn-reset" type="button">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8" /><path d="M2.5 2.5v2.8h2.8" /></svg>
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── Automation ───────────── -->
+      <section class="section-block section-auto">
+        <div class="section-head">
+          <span class="section-title">Automation</span>
+        </div>
+        <div class="flush-list">
+          <label class="row" for="opt-auto-darken">
+            <span class="row-copy">
+              <span class="row-title">Auto-darken PDFs</span>
+              <span class="row-sub">Every PDF opens dark immediately</span>
+            </span>
+            <span class="switch"><input type="checkbox" id="opt-auto-darken" role="switch"><span class="switch-ui"></span></span>
+          </label>
+          <label class="row" for="opt-auto-reader">
+            <span class="row-copy">
+              <span class="row-title">Auto-open web PDFs in Reader</span>
+              <span class="row-sub">Full workstation for every link</span>
+            </span>
+            <span class="switch"><input type="checkbox" id="opt-auto-reader" role="switch"><span class="switch-ui"></span></span>
+          </label>
+          <label class="row" for="opt-remember">
+            <span class="row-copy">
+              <span class="row-title">Remember this site</span>
+              <span class="row-sub" id="remember-sub">Keep your choice per domain</span>
+            </span>
+            <span class="switch"><input type="checkbox" id="opt-remember" role="switch"><span class="switch-ui"></span></span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- ───────────── Footer ───────────── -->
+    <footer class="ftr">
+      <span class="kbd-combo" title="Toggle dark mode from anywhere">
+        <kbd>Alt</kbd><kbd>Shift</kbd><kbd>D</kbd>
+      </span>
+      <button class="btn-cta fx-btn" id="btn-open-reader" type="button">
+        <span>Open NoirPDF Reader</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5" /><path d="M8.5 4 12.5 8l-4 4" /></svg>
+      </button>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

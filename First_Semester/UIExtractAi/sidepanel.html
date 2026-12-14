@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UIExtract AI Sidepanel</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { width: 100%; height: 100vh; max-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon32.png" alt="UIExtract Logo" width="20" height="20" />
+        <span class="brand-name">UI<span class="brand-highlight">Extract</span></span>
+      </div>
+      <div class="header-right">
+        <a id="headerCoffeeBtn" href="https://buymeacoffee.com/VinayJadli" target="_blank" rel="noopener noreferrer" class="header-coffee-btn" title="Support UIExtract AI on Buy Me a Coffee">
+          <span class="coffee-emoji">☕</span>
+          <span class="header-coffee-text">Buy Coffee</span>
+        </a>
+        <button id="inspectElementBtn" class="header-tool-btn" title="Inspect element on live page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="22" y1="12" x2="18" y2="12"></line>
+            <line x1="6" y1="12" x2="2" y2="12"></line>
+            <line x1="12" y1="6" x2="12" y2="2"></line>
+            <line x1="12" y1="22" x2="12" y2="18"></line>
+          </svg>
+          <span>Inspect</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Single Page Feed -->
+    <main class="main-feed">
+
+      <!-- 1. Dedicated Browser-Frame Snap Window (Right above Snap Button) -->
+      <div class="snap-window-frame" id="snapWindowFrame">
+        
+        <!-- macOS Window Chrome Header -->
+        <div class="snap-window-header">
+          <div class="mac-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <div class="window-title-bar">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="windowAddressBar" class="address-text">live page preview</span>
+          </div>
+          <span class="window-badge" id="snapWindowBadge">Full Page Snap</span>
+        </div>
+
+        <!-- Snap Viewport Window Body -->
+        <div class="snap-window-body" id="screenshotWrapper">
+          <img id="pageScreenshot" alt="Full page snap preview" src="" />
+          <div class="screenshot-loading" id="screenshotLoading">
+            <div class="spinner"></div>
+            <span id="snapStatusText">Capturing live page snapshot...</span>
+          </div>
+        </div>
+
+        <!-- Snap Window Footer Hint -->
+        <div class="snap-window-footer" id="screenshotCard">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Click to copy image • Auto-loads into Claude &amp; ChatGPT</span>
+        </div>
+
+      </div>
+
+      <!-- 2. Primary Snap Button -->
+      <button id="snapAgainBtn" class="primary-snap-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span id="snapBtnText">Snap again</span>
+      </button>
+
+      <!-- 3. Inspected Element Banner (Conditional) -->
+      <div id="inspectedBanner" class="inspected-banner" style="display: none;">
+        <div class="inspected-header">
+          <span>🎯 Inspected Element: <strong id="inspectedTag">&lt;button&gt;</strong></span>
+          <button id="closeInspectedBtn" class="close-btn">&times;</button>
+        </div>
+        <div id="inspectedCropWrapper" class="inspected-crop-wrapper" style="display: none;">
+          <img id="inspectedCropImg" class="inspected-crop-img" alt="Inspected element crop" src="" />
+        </div>
+        <div id="inspectedDetails" class="inspected-details"></div>
+        <div class="inspected-actions">
+          <button id="copyJsxBtn" class="inspected-action-btn" title="Copy clean React JSX component with Tailwind CSS">
+            <span>⚛️ Copy JSX</span>
+          </button>
+          <button id="copyCompPromptBtn" class="inspected-action-btn" title="Copy component recreation AI prompt">
+            <span>🤖 Copy AI Prompt</span>
+          </button>
+          <button id="copyCompCropBtn" class="inspected-action-btn" style="display: none;" title="Copy cropped element screenshot">
+            <span>📸 Copy Crop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Visual Progress Bar HUD Card (Expandable Design System) -->
+      <div class="design-card" id="designCardWrapper">
+        
+        <!-- Scan Progress HUD Header (Click to Extend/Collapse) -->
+        <div class="scan-hud-header" id="toggleDesignTokensBtn">
+          
+          <!-- Top Meta Row -->
+          <div class="scan-hud-top">
+            <div class="scan-status-pill">
+              <span class="pulse-dot" id="scanPulseDot"></span>
+              <span id="scanPercentText" class="scan-percent-badge">100%</span>
+              <span id="scanStatusTitle" class="scan-status-label">Extraction Complete</span>
+            </div>
+            <div class="scan-meta-right">
+              <span id="tokensCountBadge" class="tokens-badge">18 tokens</span>
+              <span id="extendChevron" class="extend-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Stylized Retro-Modern Striped Progress Bar Track (Image 3 Style) -->
+          <div class="visual-progress-track">
+            <div class="visual-progress-fill" id="scanProgressFill" style="width: 100%;">
+              <div class="striped-pattern"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Summary & Extend CTA Row -->
+          <div class="scan-hud-footer">
+            <div class="site-identity">
+              <span id="siteDomain" class="site-domain">loading...</span>
+              <div class="card-tags">
+                <span id="vibeTag" class="pill-tag">modern · clean</span>
+                <span id="themeTag" class="theme-tag">🌙 Dark</span>
+              </div>
+            </div>
+            <span id="extendLabel" class="extend-text">Extend specs ▾</span>
+          </div>
+
+        </div>
+
+        <!-- Expandable Design Tokens Body -->
+        <div class="design-tokens-body" id="designTokensBody" style="display: none;">
+          
+          <div class="card-divider"></div>
+
+          <!-- PALETTE Section -->
+          <div class="token-section">
+            <div class="section-label">PALETTE</div>
+            <div id="paletteRows" class="palette-list"></div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- TYPOGRAPHY Section -->
+          <div class="token-section">
+            <div class="section-label">TYPOGRAPHY</div>
+            <div class="typo-list">
+              <div class="token-row">
+                <span class="token-role"><span class="token-dot"></span> heading</span>
+                <span id="headingFont" class="token-value">Inter 700</span>
+              </div>
+              <div class="token-row">
+                <span class="token-role"><span class="token-dot"></span> body</span>
+                <span id="bodyFont" class="token-value">Inter 14px 400, 1.4 line-height</span>
+              </div>
+              <div class="token-row">
+                <span class="token-role"><span class="token-dot"></span> scale</span>
+                <span id="typeScale" class="token-value">48px / 24px / 16px / 12px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- SPATIAL Section -->
+          <div class="token-section">
+            <div class="token-row">
+              <span class="token-role"><span class="token-dot"></span> radius</span>
+              <span id="radiusValue" class="token-value">8px</span>
+            </div>
+            <div class="token-row">
+              <span class="token-role"><span class="token-dot"></span> shadow</span>
+              <span id="shadowValue" class="token-value">0 4px 12px rgba(0,0,0,0.1)</span>
+            </div>
+            <div class="token-row">
+              <span class="token-role"><span class="token-dot"></span> spacing</span>
+              <span id="spacingValue" class="token-value">4, 8, 12, 16, 20, 24, 28, 32, 40, 48</span>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- COMPONENTS Section -->
+          <div class="token-section">
+            <div class="section-label">COMPONENTS</div>
+            <div class="components-stack">
+              
+              <!-- Button Row -->
+              <div class="comp-row">
+                <span class="comp-tag">BUTTON</span>
+                <div class="comp-preview">
+                  <button id="previewBtn" class="mock-btn">Get Started</button>
+                </div>
+                <div class="comp-meta">
+                  <span id="btnBgMeta" class="meta-pill">bg: primary</span>
+                  <span id="btnRadMeta" class="meta-pill">r: 8px</span>
+                  <span id="btnFontMeta" class="meta-pill">font: 600</span>
+                </div>
+              </div>
+
+              <!-- Card Row -->
+              <div class="comp-row">
+                <span class="comp-tag">CARD</span>
+                <div class="comp-preview">
+                  <div id="previewCard" class="mock-card">Content area</div>
+                </div>
+                <div class="comp-meta">
+                  <span id="cardRadMeta" class="meta-pill">r: 12px</span>
+                </div>
+              </div>
+
+              <!-- Input Row -->
+              <div class="comp-row">
+                <span class="comp-tag">INPUT</span>
+                <div class="comp-preview">
+                  <input id="previewInput" class="mock-input" type="text" placeholder="email@..." readonly />
+                </div>
+                <div class="comp-meta">
+                  <span id="inputFocusMeta" class="meta-pill">focus: primary</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- TONAL SCALE Section -->
+          <div class="token-section">
+            <div class="section-label">TONAL SCALE</div>
+            <div id="tonalScaleBar" class="tonal-bar"></div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- CONTRAST Section -->
+          <div class="token-section">
+            <div class="section-label">CONTRAST</div>
+            <div id="contrastStack" class="contrast-stack"></div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- MOTION & ANIMATION Section -->
+          <div class="token-section">
+            <div class="section-label">MOTION &amp; EASING</div>
+            <div class="typo-list">
+              <div class="token-row">
+                <span class="token-role"><span class="token-dot"></span> duration</span>
+                <span id="motionDurationsVal" class="token-value">150ms, 200ms</span>
+              </div>
+              <div class="token-row">
+                <span class="token-role"><span class="token-dot"></span> easing</span>
+                <span id="motionEasingsVal" class="token-value">cubic-bezier(0.16, 1, 0.3, 1)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <!-- INLINE SVG & ICON HARVESTER Section -->
+          <div class="token-section">
+            <div class="section-label">INLINE SVG HARVESTER (<span id="svgCountBadge">0</span>)</div>
+            <div id="svgHarvesterGrid" class="svg-harvester-grid"></div>
+          </div>
+
+          <!-- Extra Tokens Expander -->
+          <div id="extraTokensSection" class="extra-tokens-box" style="display: none;">
+            <div class="section-label" style="margin-top: 10px;">CSS VARIABLES (:root)</div>
+            <pre id="cssVarsPre" class="css-vars-code"></pre>
+          </div>
+
+          <button id="toggleExtraTokensBtn" class="more-tokens-link">+3 more tokens in full brief</button>
+
+        </div>
+
+      </div>
+
+      <!-- 5. SEND TO Section -->
+      <div class="send-to-section">
+        <div class="send-to-header">
+          <span class="send-to-title">SEND TO</span>
+          <div class="format-toggle">
+            <button class="toggle-opt active" data-format="prompt">Prompt</button>
+            <button class="toggle-opt" data-format="system">system.md</button>
+            <button class="toggle-opt" data-format="tailwind">Tailwind</button>
+            <button class="toggle-opt" data-format="shadcn">Shadcn</button>
+          </div>
+        </div>
+
+        <div class="ai-grid">
+          <button class="ai-card" data-ai="claude">
+            <div class="ai-icon">
+              <img src="icons/claude.png" alt="Claude" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">Claude</span>
+          </button>
+
+          <button class="ai-card" data-ai="chatgpt">
+            <div class="ai-icon">
+              <img src="icons/chatgpt.png" alt="ChatGPT" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">GPT</span>
+          </button>
+
+          <button class="ai-card" data-ai="gemini">
+            <div class="ai-icon">
+              <img src="icons/gemini.png" alt="Gemini" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">Gemini</span>
+          </button>
+
+          <!-- Google AI Studio -->
+          <button class="ai-card" data-ai="aistudio">
+            <div class="ai-icon">
+              <img src="icons/aistudio.png" alt="AI Studio" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">AI Studio</span>
+          </button>
+
+          <button class="ai-card" data-ai="lovable">
+            <div class="ai-icon">
+              <img src="icons/lovable.png" alt="Lovable" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">Lovable</span>
+          </button>
+
+          <!-- v0 by Vercel -->
+          <button class="ai-card" data-ai="v0">
+            <div class="ai-icon">
+              <img src="icons/v0.png" alt="v0" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">v0</span>
+          </button>
+
+          <button class="ai-card" data-ai="cursor">
+            <div class="ai-icon">
+              <img src="icons/cursor.png" alt="Cursor" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">Cursor</span>
+          </button>
+
+          <button class="ai-card" data-ai="bolt">
+            <div class="ai-icon">
+              <img src="icons/bolt.png" alt="Bolt" width="24" height="24" class="ai-logo-img" />
+            </div>
+            <span class="ai-label">Bolt</span>
+          </button>
+        </div>
+
+        <button id="copySchemaBtn" class="copy-schema-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copySchemaBtnText">Copy schema to clipboard</span>
+        </button>
+      </div>
+
+      <!-- 6. Snap Library & Design Merge Bar -->
+      <div class="library-action-card" id="openLibraryBtn">
+        <div class="lib-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="6" x2="4" y2="18"></line>
+            <line x1="10" y1="6" x2="10" y2="18"></line>
+            <line x1="16" y1="6" x2="16" y2="18"></line>
+          </svg>
+          <span class="lib-text">Snap Library &amp; Design Merge</span>
+        </div>
+        <span class="free-badge">100% Free</span>
+      </div>
+
+      <div id="libraryDrawer" class="library-drawer" style="display: none;">
+        <div class="drawer-header">
+          <span>Saved Snaps (<span id="savedSnapCount">0</span>)</span>
+          <button id="closeDrawerBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="drawer-actions">
+          <button id="saveCurrentSnapBtn" class="drawer-btn highlight">💾 Save Current Page Snap</button>
+        </div>
+        <div id="drawerSnapList" class="drawer-list"></div>
+
+        <!-- Visual Design Slot Mixer Section -->
+        <div class="slot-mixer-section" id="slotMixerSection">
+          <div class="slot-mixer-header">
+            <span class="slot-mixer-title">🎛️ Visual Design Slot Mixer</span>
+            <span class="slot-mixer-badge">Master Blueprint</span>
+          </div>
+          <div class="slot-grid">
+            <div class="slot-item">
+              <label class="slot-label" for="slotNavbarSelect">1. Navbar Slot</label>
+              <select id="slotNavbarSelect" class="slot-select">
+                <option value="">Current Scan (Default)</option>
+              </select>
+            </div>
+            <div class="slot-item">
+              <label class="slot-label" for="slotHeroSelect">2. Hero Slot</label>
+              <select id="slotHeroSelect" class="slot-select">
+                <option value="">Current Scan (Default)</option>
+              </select>
+            </div>
+            <div class="slot-item">
+              <label class="slot-label" for="slotCardsSelect">3. Cards Slot</label>
+              <select id="slotCardsSelect" class="slot-select">
+                <option value="">Current Scan (Default)</option>
+              </select>
+            </div>
+            <div class="slot-item">
+              <label class="slot-label" for="slotFooterSelect">4. Footer Slot</label>
+              <select id="slotFooterSelect" class="slot-select">
+                <option value="">Current Scan (Default)</option>
+              </select>
+            </div>
+          </div>
+          <button id="runSlotMixerBtn" class="primary-action-btn slot-mix-btn">
+            ⚡ Synthesize Master Blueprint Prompt
+          </button>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <button id="saveSnapFooterBtn" class="footer-link-btn">
+          <span>📸 Copy Full-Page PNG</span>
+        </button>
+        <button id="downloadTokensBtn" class="footer-link-btn">
+          <span>📦 Download .json</span>
+        </button>
+      </footer>
+
+      <!-- Buy Me a Coffee & Instant Zero-Fee UPI Support Widget -->
+      <div class="donation-card" id="donationCard">
+        <a id="buyCoffeeBtn" href="https://buymeacoffee.com/VinayJadli" target="_blank" rel="noopener noreferrer" class="donation-link bmc-button" title="Buy me a coffee">
+          <svg class="donation-icon bmc-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7h-1V6a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v8a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5v-1h1a3 3 0 0 0 3-3V10a3 3 0 0 0-3-3zm-3 7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v8zm4-4v2a1 1 0 0 1-1 1h-1V9h1a1 1 0 0 1 1 1z" fill="#000000"/>
+            <path d="M4 6h11v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6z" fill="#ffffff"/>
+            <path d="M6 1.5v2M9.5 1.5v2M13 1.5v2" stroke="#000000" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="donation-text bmc-text">Buy me a coffee</span>
+        </a>
+        <button id="toggleUpiDrawerBtn" class="upi-trigger-btn" title="Support directly via Indian UPI (0% Fee)">
+          <span>🇮🇳 UPI Support</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Zero-Fee UPI QR & Intent Drawer -->
+      <div id="upiSupportDrawer" class="upi-support-drawer" style="display: none;">
+        <div class="upi-drawer-header">
+          <span>🇮🇳 Instant UPI Support (GPay / PhonePe / Paytm)</span>
+          <button id="closeUpiDrawerBtn" class="close-btn">&times;</button>
+        </div>
+        <div id="upiQrContainer" class="upi-qr-container">
+          <div class="upi-qr-frame">
+            <img id="upiQrImage" src="icons/upi-qr-placeholder.svg" alt="Scan UPI QR Code" width="136" height="136" class="upi-qr-img" />
+          </div>
+          <span id="upiQrCaption" class="upi-qr-caption">Scan QR with GPay, PhonePe, Paytm or any UPI App</span>
+        </div>
+        <div class="upi-amount-pills">
+          <button class="upi-amt-btn active" data-amt="49">₹49 Chai</button>
+          <button class="upi-amt-btn" data-amt="99">₹99 Coffee</button>
+          <button class="upi-amt-btn" data-amt="249">₹249 Fuel</button>
+        </div>
+        <div class="upi-id-box">
+          <span id="upiIdDisplay" class="upi-id-text">vinayjadli@upi</span>
+          <button id="copyUpiIdBtn" class="upi-copy-btn">Copy UPI ID</button>
+        </div>
+        <a id="upiIntentLink" href="upi://pay?pa=vinayjadli@upi&amp;pn=Vinay%20Jadli&amp;cu=INR&amp;am=49" class="upi-pay-link">
+          ⚡ Open UPI App / Copy Payment URI
+        </a>
+      </div>
+
+      <div class="bottom-branding">
+        <img src="icons/icon16.png" alt="UIExtract Logo" width="14" height="14" style="border-radius: 2px;" />
+        <span>UIExtract</span>
+      </div>
+
+    </main>
+
+    <div id="toast" class="toast">✔ Copied to clipboard!</div>
+
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

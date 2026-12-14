@@ -1,0 +1,48 @@
+---
+// src/pages/terms.astro
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="Terms of Service | ThumbnailTester AI"
+  description="Terms of Service for ThumbnailTester AI — the free client-side YouTube thumbnail tester."
+  canonicalUrl="https://thumbnailtesterai.com/terms"
+>
+  <Navbar />
+  <main class="flex-1 py-16 md:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 font-['Geist']">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-mono text-[#0070f3] uppercase font-bold tracking-wider">Legal & Compliance</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#171717] mt-2 mb-4">
+          Terms of Service
+        </h1>
+        <p class="text-sm text-[#888888]">Last Updated: August 2026</p>
+      </div>
+
+      <div class="prose max-w-none text-[#4d4d4d] text-sm sm:text-base leading-relaxed space-y-4 pt-4 border-t border-[#ebebeb]">
+        <h2 class="text-lg font-bold text-[#171717]">1. Acceptance of Terms</h2>
+        <p>
+          By accessing and using ThumbnailTester AI (thumbnailtesterai.com), you agree to comply with and be bound by these Terms of Service.
+        </p>
+
+        <h2 class="text-lg font-bold text-[#171717]">2. Disclaimer and YouTube Trademark Notice</h2>
+        <p>
+          ThumbnailTester AI is an independent simulator tool designed for content creators. We are not affiliated with, endorsed by, or sponsored by YouTube, Google LLC, or Alphabet Inc. "YouTube" is a registered trademark of Google LLC.
+        </p>
+
+        <h2 class="text-lg font-bold text-[#171717]">3. Permitted Use</h2>
+        <p>
+          You are permitted to use ThumbnailTester AI for personal and commercial thumbnail design evaluation, title testing, and educational CTR analysis.
+        </p>
+
+        <h2 class="text-lg font-bold text-[#171717]">4. Limitation of Liability</h2>
+        <p>
+          The service is provided on an "as is" and "as available" basis without warranties of any kind. We do not guarantee specific YouTube view counts or CTR gains resulting from the use of our diagnostic tools.
+        </p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
