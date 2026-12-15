@@ -91,3 +91,9 @@ Studying from research papers, lecture slides, and textbooks late at night means
 ### Load in Chrome
 Open `chrome://extensions/`, turn on **Developer mode**, click **Load unpacked**, and select `First_Semester/NoirPDF/extension`.  
 More details inside [`First_Semester/NoirPDF/README.md`](First_Semester/NoirPDF/README.md).
+
+---
+
+## License
+
+All three projects in **VJ-1** are open source under the [MIT License](LICENSE) — free to use, study, modify, and share.
